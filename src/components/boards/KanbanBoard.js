@@ -2288,6 +2288,7 @@ export default function KanbanBoard() {
         body {
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
           background-color: #f5f6f8;
+           background-color: #f5f6f8;
           margin: 0;
           padding: 16px;
         }
@@ -2316,7 +2317,7 @@ body {
   display: flex;
   align-items: center;
   padding: 12px 16px;
-  background: #fafbfc;
+  background: #D0F0F4;
   border-bottom: 1px solid #dfe5e5;
   font-weight: 600;
   font-size: 14px;
@@ -2374,7 +2375,8 @@ body {
 }
 .kanban-column {
   flex: 0 0 260px;
-  background: #f5f6f8;
+  // background: #f5f6f8;
+  background: #D0F0F4;
   border-radius: 6px;
   padding: 12px;
   display: flex;
@@ -2402,7 +2404,8 @@ body {
   height: 20px;
 }
 .col-count {
-  background: #dfe5e5;
+ 
+   background: #DOFOF4;
   color: #5e6c84;
   border-radius: 12px;
   padding: 2px 8px;

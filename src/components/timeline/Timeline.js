@@ -4,290 +4,343 @@
 
 
 
+// import React, { useEffect, useRef, useState } from "react";
+// import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
+// import gantt from "dhtmlx-gantt";
+// import { useProjects } from "../../context/ProjectContext";
 
+// const Timeline = () => {
+//   const ganttContainer = useRef(null);
+//   const { projects, addProject } = useProjects();
+//   const [newProjectText, setNewProjectText] = useState("");
 
+//   useEffect(() => {
+//     gantt.config.xml_date = "%Y-%m-%d %H:%i";
+//     gantt.config.readonly = false;
+//     gantt.config.drag_move = true;
+//     gantt.config.drag_resize = true;
+//     gantt.config.drag_links = true;
+//     gantt.config.auto_scheduling = true;
+//     gantt.config.show_errors = false;
+//     gantt.config.highlight_critical_path = true;
 
-// import React, { useState, useRef } from "react";
-// import { useDrag, useDrop, DndProvider } from "react-dnd";
-// import { HTML5Backend } from "react-dnd-html5-backend";
-// import styled from "styled-components";
-// import { format, addDays, differenceInDays, parseISO } from "date-fns";
-// import Xarrow from "react-xarrows";
-// import html2canvas from "html2canvas";
-// import jsPDF from "jspdf";
-// import * as XLSX from "xlsx";
+//     gantt.init(ganttContainer.current);
 
-// // Styled components
-// const Container = styled.div`
-//   padding: 20px;
-//   font-family: Arial;
-// `;
-
-// const TimelineContainer = styled.div`
-//   border: 1px solid #ccc;
-//   padding: 10px;
-//   overflow-x: auto;
-//   position: relative;
-//   height: 400px;
-// `;
-
-// const ZoomControls = styled.div`
-//   margin-bottom: 10px;
-// `;
-
-// const FilterControls = styled.div`
-//   margin-bottom: 10px;
-// `;
-
-// const TaskBar = styled.div`
-//   position: absolute;
-//   height: 30px;
-//   border-radius: 4px;
-//   color: white;
-//   padding: 0 5px;
-//   font-size: 12px;
-//   display: flex;
-//   align-items: center;
-//   cursor: grab;
-// `;
-
-// // Task component with dynamic drag
-// function Task({ task, dates, onTaskMove }) {
-//   const startIdx = dates.findIndex((d) => d === task.start);
-//   const endIdx = dates.findIndex((d) => d === task.end);
-//   const width = (endIdx - startIdx + 1) * 100;
-
-//   const [{ isDragging }, drag] = useDrag(() => ({
-//     type: "TASK",
-//     item: { id: task.id },
-//     collect: (monitor) => ({
-//       isDragging: !!monitor.isDragging(),
-//     }),
-//   }));
-
-//   const [, drop] = useDrop({
-//     accept: "TASK",
-//     hover: (item, monitor) => {
-//       if (!monitor.isOver({ shallow: true })) return;
-//       const delta = monitor.getDifferenceFromInitialOffset();
-//       const daysMoved = Math.round(delta.x / 100); // 100px per day
-//       if (daysMoved !== 0) {
-//         onTaskMove(item.id, daysMoved);
-//       }
-//     },
-//   });
-
-//   return (
-//     <TaskBar
-//       ref={(node) => drag(drop(node))}
-//       style={{
-//         left: startIdx * 100,
-//         width: width,
-//         backgroundColor: task.color,
-//         opacity: isDragging ? 0.5 : 1,
-//         top: task.id * 50,
-//       }}
-//       id={`task-${task.id}`}
-//     >
-//       {task.milestone && "🎯"} {task.title} ({task.progress}%)
-//     </TaskBar>
-//   );
-// }
-
-// // Main Timeline component
-// function TimelineInteractive() {
-//   const initialTasks = [
-//     {
-//       id: 1,
-//       title: "Design UI",
-//       start: "2025-09-22",
-//       end: "2025-09-25",
-//       progress: 50,
-//       color: "#0052CC",
-//       assignee: "John",
-//       dependencies: [2],
-//       milestone: false,
-//     },
-//     {
-//       id: 2,
-//       title: "Develop Backend",
-//       start: "2025-09-23",
-//       end: "2025-09-28",
-//       progress: 20,
-//       color: "#FF5630",
-//       assignee: "Alice",
-//       dependencies: [],
-//       milestone: true,
-//     },
-//     {
-//       id: 3,
-//       title: "QA Testing",
-//       start: "2025-09-26",
-//       end: "2025-10-02",
-//       progress: 0,
-//       color: "#36B37E",
-//       assignee: "John",
-//       dependencies: [1, 2],
-//       milestone: false,
-//     },
-//   ];
-
-//   const [tasks, setTasks] = useState(initialTasks);
-//   const [zoom, setZoom] = useState("week");
-//   const [filterAssignee, setFilterAssignee] = useState("All");
-//   const timelineRef = useRef();
-
-//   const startDate = parseISO("2025-09-20");
-//   const endDate = parseISO("2025-10-05");
-//   const totalDays = differenceInDays(endDate, startDate) + 1;
-
-//   const dates = [];
-//   for (let i = 0; i < totalDays; i++) {
-//     dates.push(format(addDays(startDate, i), "yyyy-MM-dd"));
-//   }
-
-//   // Move task by delta days
-//   const handleTaskMove = (id, deltaDays) => {
-//     setTasks((prev) =>
-//       prev.map((task) => {
-//         if (task.id === id) {
-//           const oldStart = parseISO(task.start);
-//           const oldEnd = parseISO(task.end);
-//           let newStart = addDays(oldStart, deltaDays);
-//           let newEnd = addDays(oldEnd, deltaDays);
-
-//           // Snap to timeline boundaries
-//           if (newStart < startDate) {
-//             newStart = startDate;
-//             newEnd = addDays(startDate, differenceInDays(oldEnd, oldStart));
-//           }
-//           if (newEnd > endDate) {
-//             newEnd = endDate;
-//             newStart = addDays(endDate, -differenceInDays(oldEnd, oldStart));
-//           }
-
-//           return {
-//             ...task,
-//             start: format(newStart, "yyyy-MM-dd"),
-//             end: format(newEnd, "yyyy-MM-dd"),
-//           };
-//         }
-//         return task;
-//       })
-//     );
-//   };
-
-//   // Filtering tasks
-//   const filteredTasks =
-//     filterAssignee === "All"
-//       ? tasks
-//       : tasks.filter((t) => t.assignee === filterAssignee);
-
-//   const uniqueAssignees = ["All", ...new Set(tasks.map((t) => t.assignee))];
-
-//   // Export PDF
-//   const exportPDF = () => {
-//     html2canvas(timelineRef.current).then((canvas) => {
-//       const imgData = canvas.toDataURL("image/png");
-//       const pdf = new jsPDF("l", "pt", [canvas.width, canvas.height]);
-//       pdf.addImage(imgData, "PNG", 0, 0);
-//       pdf.save("timeline.pdf");
+//     gantt.clearAll();
+//     gantt.parse({
+//       data: projects,
+//       links: [
+//         { id: 1, source: 1, target: 2, type: "0" },
+//         { id: 2, source: 2, target: 3, type: "0" },
+//         { id: 3, source: 3, target: 4, type: "0" },
+//         { id: 4, source: 4, target: 5, type: "0" },
+//       ],
 //     });
+//   }, [projects]);
+
+//   const handleCreateProject = () => {
+//     if (!newProjectText.trim()) return;
+//     const newProject = {
+//       id: Date.now(),
+//       text: newProjectText,
+//       start_date: "2025-12-10 00:00",
+//       duration: 10,
+//       progress: 0,
+//     };
+//     addProject(newProject);
+//     setNewProjectText("");
 //   };
 
-//   // Export Excel
-//   const exportExcel = () => {
-//     const ws = XLSX.utils.json_to_sheet(
-//       tasks.map((t) => ({
-//         Title: t.title,
-//         Start: t.start,
-//         End: t.end,
-//         Progress: t.progress,
-//         Assignee: t.assignee,
-//       }))
-//     );
-//     const wb = XLSX.utils.book_new();
-//     XLSX.utils.book_append_sheet(wb, ws, "Timeline");
-//     XLSX.writeFile(wb, "timeline.xlsx");
+//   const containerStyle = {
+//     margin: "30px auto",
+//     maxWidth: "1200px",
+//     borderRadius: "12px",
+//     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+//     overflow: "hidden",
+//     backgroundColor: "#D0F0F4",
+//     fontFamily: "Segoe UI, sans-serif",
+//   };
+
+//   const headerStyle = {
+//     padding: "20px",
+//     background: "linear-gradient(to right, #4e54c8, #8f94fb)",
+//     color: "#D0F0F4",
+//     fontSize: "24px",
+//     fontWeight: "600",
+//     textAlign: "center",
+//     letterSpacing: "0.5px",
+//   };
+
+//   const ganttStyle = {
+//     height: "600px",
+//     width: "100%",
 //   };
 
 //   return (
-//     <DndProvider backend={HTML5Backend}>
-//       <Container>
-//         <h1>Interactive Jira-like Timeline</h1>
-//         <ZoomControls>
-//           Zoom:
-//           <select value={zoom} onChange={(e) => setZoom(e.target.value)}>
-//             <option value="day">Day</option>
-//             <option value="week">Week</option>
-//             <option value="month">Month</option>
-//             <option value="quarter">Quarter</option>
-//           </select>
-//         </ZoomControls>
-//         <FilterControls>
-//           Filter by Assignee:
-//           <select
-//             value={filterAssignee}
-//             onChange={(e) => setFilterAssignee(e.target.value)}
-//           >
-//             {uniqueAssignees.map((assignee) => (
-//               <option key={assignee} value={assignee}>
-//                 {assignee}
-//               </option>
-//             ))}
-//           </select>
-//         </FilterControls>
-//         <button onClick={exportPDF}>Export PDF</button>
-//         <button onClick={exportExcel} style={{ marginLeft: "10px" }}>
-//           Export Excel
+//     <div style={containerStyle}>
+//       <div style={headerStyle}>📅 Project Timeline</div>
+//       <div style={{ padding: "20px", display: "flex", gap: "10px" }}>
+//         <input
+//           type="text"
+//           value={newProjectText}
+//           onChange={(e) => setNewProjectText(e.target.value)}
+//           placeholder="New project name"
+//           style={{ flex: 1, padding: "8px", fontSize: "16px" }}
+//         />
+//         <button onClick={handleCreateProject} style={{ padding: "8px 16px" }}>
+//           Add Project
 //         </button>
-//         <TimelineContainer ref={timelineRef}>
-//           <div style={{ display: "flex", borderBottom: "1px solid #ccc" }}>
-//             {dates.map((date) => (
-//               <div
-//                 key={date}
-//                 style={{
-//                   minWidth: "100px",
-//                   borderRight: "1px solid #eee",
-//                   textAlign: "center",
-//                 }}
-//               >
-//                 {date}
-//               </div>
-//             ))}
-//           </div>
-//           {filteredTasks.map((task) => (
-//             <Task
-//               key={task.id}
-//               task={task}
-//               dates={dates}
-//               onTaskMove={handleTaskMove}
-//             />
-//           ))}
-//           {/* Dependency arrows */}
-//           {filteredTasks.map((task) =>
-//             task.dependencies.map((depId) => {
-//               const depTask = tasks.find((t) => t.id === depId);
-//               if (!depTask) return null;
-//               return (
-//                 <Xarrow
-//                   key={`${task.id}-${depId}`}
-//                   start={`task-${depTask.id}`}
-//                   end={`task-${task.id}`}
-//                   color="black"
-//                   strokeWidth={2}
-//                   headSize={4}
-//                 />
-//               );
-//             })
-//           )}
-//         </TimelineContainer>
-//       </Container>
-//     </DndProvider>
+//       </div>
+//       <div ref={ganttContainer} style={ganttStyle}></div>
+//     </div>
 //   );
-// }
+// };
 
-// export default TimelineInteractive;
+// export default Timeline;
+
+
+
+
+
+
+
+
+// import React, { useEffect, useRef, useState } from "react";
+
+// // Mock Gantt library simulation
+// const gantt = {
+//   config: {},
+//   init: (container) => {
+//     console.log("Gantt initialized");
+//   },
+//   clearAll: () => {
+//     console.log("Gantt cleared");
+//   },
+//   parse: (data) => {
+//     console.log("Gantt data parsed:", data);
+//   }
+// };
+
+// // Mock context
+// const useProjects = () => {
+//   const [projects, setProjects] = useState([
+//     { id: 1, text: "Task 1", start_date: "2025-09-22 00:00", duration: 1, progress: 0 },
+//     { id: 2, text: "Task 2", start_date: "2025-09-22 00:00", duration: 1, progress: 0 },
+//   ]);
+
+//   const addProject = (project) => {
+//     setProjects([...projects, project]);
+//   };
+
+//   return { projects, addProject };
+// };
+
+// const Timeline = () => {
+//   const ganttContainer = useRef(null);
+//   const { projects, addProject } = useProjects();
+//   const [newProjectText, setNewProjectText] = useState("");
+
+//   useEffect(() => {
+//     gantt.config.xml_date = "%Y-%m-%d %H:%i";
+//     gantt.config.readonly = false;
+//     gantt.config.drag_move = true;
+//     gantt.config.drag_resize = true;
+//     gantt.config.drag_links = true;
+//     gantt.config.auto_scheduling = true;
+//     gantt.config.show_errors = false;
+//     gantt.config.highlight_critical_path = true;
+
+//     gantt.init(ganttContainer.current);
+
+//     gantt.clearAll();
+//     gantt.parse({
+//       data: projects,
+//       links: [
+//         { id: 1, source: 1, target: 2, type: "0" },
+//         { id: 2, source: 2, target: 3, type: "0" },
+//         { id: 3, source: 3, target: 4, type: "0" },
+//         { id: 4, source: 4, target: 5, type: "0" },
+//       ],
+//     });
+//   }, [projects]);
+
+//   const handleCreateProject = () => {
+//     if (!newProjectText.trim()) return;
+//     const newProject = {
+//       id: Date.now(),
+//       text: newProjectText,
+//       start_date: "2025-12-10 00:00",
+//       duration: 10,
+//       progress: 0,
+//     };
+//     addProject(newProject);
+//     setNewProjectText("");
+//   };
+
+//   const containerStyle = {
+//     padding: "2rem",
+//     fontFamily: "Arial, sans-serif",
+//     background: "#D0F0F4",
+//     minHeight: "100vh",
+//   };
+
+//   const mainBoxStyle = {
+//     margin: "0 auto",
+//     maxWidth: "1200px",
+//     borderRadius: "12px",
+//     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+//     overflow: "hidden",
+//     backgroundColor: "#fff",
+//   };
+
+//   const titleStyle = {
+//     textAlign: "center",
+//     marginBottom: "2rem",
+//     fontSize: "2rem",
+//     fontWeight: "bold",
+//     letterSpacing: "2px",
+//   };
+
+//   const headerStyle = {
+//     padding: "20px",
+//     background: "#8B5CF6",
+//     color: "#fff",
+//     fontSize: "20px",
+//     fontWeight: "600",
+//     display: "flex",
+//     alignItems: "center",
+//     justifyContent: "center",
+//     gap: "10px",
+//   };
+
+//   const inputSectionStyle = {
+//     padding: "20px",
+//     display: "flex",
+//     gap: "10px",
+//     backgroundColor: "#f8f9fa",
+//   };
+
+//   const inputStyle = {
+//     flex: 1,
+//     padding: "12px",
+//     fontSize: "16px",
+//     border: "1px solid #ddd",
+//     borderRadius: "4px",
+//   };
+
+//   const buttonStyle = {
+//     padding: "12px 24px",
+//     fontSize: "16px",
+//     backgroundColor: "#3B82F6",
+//     color: "#fff",
+//     border: "none",
+//     borderRadius: "4px",
+//     cursor: "pointer",
+//     fontWeight: "600",
+//   };
+
+//   const ganttStyle = {
+//     height: "600px",
+//     width: "100%",
+//     backgroundColor: "#fff",
+//   };
+
+//   return (
+//     <div style={containerStyle}>
+//       <div style={titleStyle}>FLOW TRACK</div>
+      
+//       <div style={mainBoxStyle}>
+//         <div style={headerStyle}>
+//           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+//             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+//             <line x1="16" y1="2" x2="16" y2="6"></line>
+//             <line x1="8" y1="2" x2="8" y2="6"></line>
+//             <line x1="3" y1="10" x2="21" y2="10"></line>
+//           </svg>
+//           Project Timeline
+//         </div>
+        
+//         <div style={inputSectionStyle}>
+//           <input
+//             type="text"
+//             value={newProjectText}
+//             onChange={(e) => setNewProjectText(e.target.value)}
+//             placeholder="New Project Name"
+//             style={inputStyle}
+//           />
+//           <button onClick={handleCreateProject} style={buttonStyle}>
+//             Add Project
+//           </button>
+//         </div>
+        
+//         <div ref={ganttContainer} style={ganttStyle}>
+//           {/* Gantt Chart Mockup */}
+//           <div style={{ padding: "20px" }}>
+//             <table style={{ width: "100%", borderCollapse: "collapse" }}>
+//               <thead>
+//                 <tr style={{ backgroundColor: "#f8f9fa", borderBottom: "2px solid #ddd" }}>
+//                   <th style={{ padding: "12px", textAlign: "left", width: "150px", border: "1px solid #ddd" }}>Task name</th>
+//                   <th style={{ padding: "12px", textAlign: "left", width: "120px", border: "1px solid #ddd" }}>Start time</th>
+//                   <th style={{ padding: "12px", textAlign: "left", width: "100px", border: "1px solid #ddd" }}>Duration</th>
+//                   <th style={{ padding: "12px", textAlign: "center", width: "50px", border: "1px solid #ddd" }}>+</th>
+//                   <th colSpan="2" style={{ padding: "12px", textAlign: "center", border: "1px solid #ddd" }}>September 2025</th>
+//                   <th colSpan="2" style={{ padding: "12px", textAlign: "center", border: "1px solid #ddd" }}>October 2025</th>
+//                 </tr>
+//                 <tr style={{ backgroundColor: "#f8f9fa", fontSize: "12px" }}>
+//                   <th style={{ border: "1px solid #ddd" }}></th>
+//                   <th style={{ border: "1px solid #ddd" }}></th>
+//                   <th style={{ border: "1px solid #ddd" }}></th>
+//                   <th style={{ border: "1px solid #ddd" }}></th>
+//                   <th style={{ padding: "8px", textAlign: "center", border: "1px solid #ddd" }}>28 Mon</th>
+//                   <th style={{ padding: "8px", textAlign: "center", border: "1px solid #ddd" }}>30 Tue</th>
+//                   <th style={{ padding: "8px", textAlign: "center", border: "1px solid #ddd" }}>01 Wed</th>
+//                   <th style={{ padding: "8px", textAlign: "center", border: "1px solid #ddd" }}>02 Thu</th>
+//                 </tr>
+//               </thead>
+//               <tbody>
+//                 {projects.map((project, index) => (
+//                   <tr key={project.id} style={{ borderBottom: "1px solid #ddd" }}>
+//                     <td style={{ padding: "12px", border: "1px solid #ddd" }}>
+//                       <button style={{ 
+//                         padding: "6px 16px", 
+//                         borderRadius: "16px", 
+//                         border: "1px solid #ddd",
+//                         backgroundColor: "#fff",
+//                         cursor: "pointer"
+//                       }}>
+//                         {project.text}
+//                       </button>
+//                     </td>
+//                     <td style={{ padding: "12px", border: "1px solid #ddd" }}>{project.start_date.split(" ")[0]}</td>
+//                     <td style={{ padding: "12px", border: "1px solid #ddd" }}>{project.duration}</td>
+//                     <td style={{ padding: "12px", textAlign: "center", border: "1px solid #ddd" }}>+</td>
+//                     <td colSpan={index === 0 ? "2" : "4"} style={{ padding: "12px", border: "1px solid #ddd" }}>
+//                       <div style={{
+//                         height: "30px",
+//                         backgroundColor: "#7DD3C0",
+//                         borderRadius: "4px",
+//                         width: index === 0 ? "100%" : "100%"
+//                       }}></div>
+//                     </td>
+//                     {index === 0 && (
+//                       <>
+//                         <td style={{ border: "1px solid #ddd" }}></td>
+//                         <td style={{ border: "1px solid #ddd" }}></td>
+//                       </>
+//                     )}
+//                   </tr>
+//                 ))}
+//               </tbody>
+//             </table>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default Timeline;
+
 
 
 
@@ -319,6 +372,10 @@ const Timeline = () => {
     gantt.config.show_errors = false;
     gantt.config.highlight_critical_path = true;
 
+    // Set Gantt chart background color
+    gantt.config.grid_background = "#D0F0F4";
+    gantt.config.chart_background = "#D0F0F4";
+
     gantt.init(ganttContainer.current);
 
     gantt.clearAll();
@@ -331,6 +388,14 @@ const Timeline = () => {
         { id: 4, source: 4, target: 5, type: "0" },
       ],
     });
+
+    // Apply background color to Gantt elements after initialization
+    setTimeout(() => {
+      const ganttGrid = document.querySelector(".gantt_grid");
+      const ganttTask = document.querySelector(".gantt_task");
+      if (ganttGrid) ganttGrid.style.backgroundColor = "#D0F0F4";
+      if (ganttTask) ganttTask.style.backgroundColor = "#D0F0F4";
+    }, 100);
   }, [projects]);
 
   const handleCreateProject = () => {
@@ -352,45 +417,74 @@ const Timeline = () => {
     borderRadius: "12px",
     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
     overflow: "hidden",
-    backgroundColor: "#fff",
+    backgroundColor: "#D0F0F4",
     fontFamily: "Segoe UI, sans-serif",
   };
 
   const headerStyle = {
     padding: "20px",
     background: "linear-gradient(to right, #4e54c8, #8f94fb)",
-    color: "#fff",
+    color: "white",
     fontSize: "24px",
     fontWeight: "600",
     textAlign: "center",
     letterSpacing: "0.5px",
   };
 
+  const inputContainerStyle = {
+    padding: "20px",
+    display: "flex",
+    gap: "10px",
+    backgroundColor: "#D0F0F4",
+  };
+
+  const inputStyle = {
+    flex: 1,
+    padding: "8px 12px",
+    fontSize: "16px",
+    border: "1px solid #ccc",
+    borderRadius: "4px",
+    backgroundColor: "white",
+  };
+
+  const buttonStyle = {
+    padding: "8px 16px",
+    backgroundColor: "#4e54c8",
+    color: "white",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+    fontSize: "16px",
+    fontWeight: "500",
+  };
+
   const ganttStyle = {
     height: "600px",
     width: "100%",
+    backgroundColor: "#D0F0F4",
   };
 
   return (
     <div style={containerStyle}>
       <div style={headerStyle}>📅 Project Timeline</div>
-      <div style={{ padding: "20px", display: "flex", gap: "10px" }}>
+      <div style={inputContainerStyle}>
         <input
           type="text"
           value={newProjectText}
           onChange={(e) => setNewProjectText(e.target.value)}
           placeholder="New project name"
-          style={{ flex: 1, padding: "8px", fontSize: "16px" }}
+          style={inputStyle}
         />
-        <button onClick={handleCreateProject} style={{ padding: "8px 16px" }}>
+        <button onClick={handleCreateProject} style={buttonStyle}>
           Add Project
         </button>
       </div>
-      <div ref={ganttContainer} style={ganttStyle}></div>
+      <div 
+        ref={ganttContainer} 
+        style={ganttStyle}
+      ></div>
     </div>
   );
 };
 
 export default Timeline;
-
-
