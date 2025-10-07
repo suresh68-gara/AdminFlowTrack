@@ -1,18 +1,4 @@
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -268,26 +254,7 @@ function RegistrationPage() {
                 />
               </div>
               
-              {/* <div style={styles.inputGroup}>
-                <div style={styles.inputIcon}>C</div>
-                <input
-                  type="text"
-                  placeholder="Company Name"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  required
-                  style={styles.input}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = '#667eea';
-                    e.target.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = 'rgba(226, 232, 240, 0.8)';
-                    e.target.style.boxShadow = 'none';
-                  }}
-                />
-              </div>
-               */}
+              
               <div style={styles.inputGroup}>
                 <div style={styles.inputIcon}>@</div>
                 <input
