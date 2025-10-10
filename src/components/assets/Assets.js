@@ -1,38 +1,23 @@
 
-// import React, { useEffect, useState } from 'react';
-// import { listAssets, addAsset } from '../../services/mockApi';
-// import { v4 as uuidv4 } from 'uuid';
-
-// export default function Assets() {
-//   const [assets, setAssets] = useState([]);
-//   const [name, setName] = useState('');
-//   const [type, setType] = useState('Laptop');
-//   useEffect(()=>{ listAssets().then(setAssets); },[]);
-
-//   const add = async ()=>{ const a = { id: uuidv4(), name, type, owner:'', status:'active' }; await addAsset(a); setAssets(await listAssets()); setName(''); };
-//   return (
-//     <div className="grid">
-//       <div className="card">
-//         <h2>Add Asset</h2>
-//         <div className="form-row"><label>Name<input value={name} onChange={e=>setName(e.target.value)} /></label></div>
-//         <div className="form-row"><label>Type<input value={type} onChange={e=>setType(e.target.value)} /></label></div>
-//         <button className="btn" onClick={add}>Add Asset</button>
-//       </div>
-//       <div className="card">
-//         <h2>Assets</h2>
-//         <ul>{assets.map(a=>(<li key={a.id}>{a.name} — {a.type} — {a.status}</li>))}</ul>
-//       </div>
-//     </div>
-//   );
-// }
-
-
-
 
 // import React, { useEffect, useState } from "react";
-// import { listAssets, addAsset } from "../../services/mockApi";
-// import { v4 as uuidv4 } from "uuid";
-// import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+
+// // Mock API functions
+// const mockAssets = [
+//   { id: "1", name: "Dev Laptop", type: "Laptop", owner: "John", status: "active" },
+//   { id: "2", name: "User2 Laptop", type: "Laptop", owner: "User Board Share", status: "maintenance" },
+//   { id: "3", name: "User3 Laptop", type: "Laptop", owner: "User Board Share", status: "inactive" },
+// ];
+
+// let assetsDB = [...mockAssets];
+
+// const listAssets = () => Promise.resolve([...assetsDB]);
+// const addAsset = (asset) => {
+//   assetsDB.push(asset);
+//   return Promise.resolve(asset);
+// };
+
+// const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
 // export default function AssetsBoard() {
 //   const [assets, setAssets] = useState([]);
@@ -41,8 +26,9 @@
 //   const [owner, setOwner] = useState("");
 //   const [editingId, setEditingId] = useState(null);
 //   const [editFields, setEditFields] = useState({});
-//   const [hoveredId, setHoveredId] = useState({});
+//   const [hoveredId, setHoveredId] = useState(null);
 //   const [quickAdd, setQuickAdd] = useState({});
+//   const [draggedAsset, setDraggedAsset] = useState(null);
 
 //   useEffect(() => {
 //     listAssets().then(setAssets);
@@ -54,7 +40,7 @@
 //     const assetOwner = status === "form" ? owner : quickAdd[status]?.owner || "";
 //     if (!assetName?.trim()) return;
 
-//     const a = { id: uuidv4(), name: assetName, type: assetType, owner: assetOwner, status: status === "form" ? "active" : status };
+//     const a = { id: generateId(), name: assetName, type: assetType, owner: assetOwner, status: status === "form" ? "active" : status };
 //     await addAsset(a);
 //     setAssets(await listAssets());
 
@@ -63,9 +49,9 @@
 //   };
 
 //   const statusColumns = {
-//     active: { title: "Active", color: "#36B37E" },
-//     maintenance: { title: "Maintenance", color: "#FFAB00" },
-//     inactive: { title: "Inactive", color: "#A5ADBA" },
+//     active: { title: "Active", color: "#22C55E", bgColor: "#C8E9DD" },
+//     maintenance: { title: "Maintenance", color: "#EAB308", bgColor: "#FEF3C7" },
+//     inactive: { title: "Inactive", color: "#EF4444", bgColor: "#FECACA" },
 //   };
 
 //   const groupedAssets = Object.keys(statusColumns).reduce((acc, status) => {
@@ -73,14 +59,23 @@
 //     return acc;
 //   }, {});
 
-//   const onDragEnd = (result) => {
-//     if (!result.destination) return;
-//     const { source, destination, draggableId } = result;
-//     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+//   const handleDragStart = (e, asset) => {
+//     setDraggedAsset(asset);
+//     e.dataTransfer.effectAllowed = "move";
+//   };
 
-//     const asset = assets.find(a => a.id === draggableId);
-//     const updatedAsset = { ...asset, status: destination.droppableId };
-//     setAssets(assets.map(a => (a.id === draggableId ? updatedAsset : a)));
+//   const handleDragOver = (e) => {
+//     e.preventDefault();
+//     e.dataTransfer.dropEffect = "move";
+//   };
+
+//   const handleDrop = (e, newStatus) => {
+//     e.preventDefault();
+//     if (draggedAsset && draggedAsset.status !== newStatus) {
+//       const updatedAsset = { ...draggedAsset, status: newStatus };
+//       setAssets(assets.map(a => (a.id === draggedAsset.id ? updatedAsset : a)));
+//     }
+//     setDraggedAsset(null);
 //   };
 
 //   const startEditing = (asset) => { setEditingId(asset.id); setEditFields({ ...asset }); };
@@ -89,7 +84,12 @@
 //   const deleteAsset = (id) => setAssets(assets.filter(a => a.id !== id));
 
 //   return (
-//     <div style={{ padding: "2rem", fontFamily: "Arial, sans-serif", background: "#F4F5F7", minHeight: "100vh" }}>
+//     <div style={{ padding: "2rem", fontFamily: "Arial, sans-serif", background: "#D0F0F4", minHeight: "100vh" }}>
+//       {/* Header */}
+//       <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+//         <h1 style={{ fontSize: "2rem", fontWeight: "bold", margin: 0, letterSpacing: "2px" }}>FLOW TRACK</h1>
+//       </div>
+
 //       {/* Add Asset Top Form */}
 //       <div style={{
 //         marginBottom: "2rem",
@@ -111,87 +111,109 @@
 //       </div>
 
 //       {/* Kanban Board */}
-//       <DragDropContext onDragEnd={onDragEnd}>
-//         <div style={{ display: "flex", gap: "1rem" }}>
-//           {Object.keys(statusColumns).map(status => (
-//             <Droppable droppableId={status} key={status}>
-//               {(provided) => (
-//                 <div ref={provided.innerRef} {...provided.droppableProps}
-//                   style={{ flex: 1, background: "#EBECF0", padding: "1rem", borderRadius: "8px", minHeight: "300px" }}>
-//                   <h3 style={{ color: statusColumns[status].color }}>{statusColumns[status].title}</h3>
+//       <div style={{ display: "flex", gap: "1.5rem" }}>
+//         {Object.keys(statusColumns).map(status => (
+//           <div 
+//             key={status}
+//             onDragOver={handleDragOver}
+//             onDrop={(e) => handleDrop(e, status)}
+//             style={{ 
+//               flex: 1, 
+//               background: statusColumns[status].bgColor, 
+//               padding: "1.5rem", 
+//               borderRadius: "12px", 
+//               minHeight: "400px" 
+//             }}>
+//             <h3 style={{ 
+//               color: statusColumns[status].color, 
+//               fontSize: "1.25rem", 
+//               fontWeight: "bold",
+//               marginBottom: "1rem",
+//               textAlign: "center"
+//             }}>
+//               {statusColumns[status].title}
+//             </h3>
 
-//                   {/* Assets */}
-//                   {groupedAssets[status].map((a, index) => (
-//                     <Draggable draggableId={a.id} index={index} key={a.id}>
-//                       {(provided, snapshot) => (
-//                         <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}
-//                           onMouseEnter={() => setHoveredId(a.id)}
-//                           onMouseLeave={() => setHoveredId(null)}
-//                           style={{
-//                             padding: "0.75rem 1rem",
-//                             marginBottom: "0.5rem",
-//                             borderRadius: "6px",
-//                             background: snapshot.isDragging ? "#D2E5FF" : "#fff",
-//                             boxShadow: snapshot.isDragging ? "0 2px 8px rgba(0,0,0,0.2)" : "none",
-//                             position: "relative",
-//                             ...provided.draggableProps.style
-//                           }}>
-//                           {editingId === a.id ? (
-//                             <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-//                               <input value={editFields.name} onChange={e => setEditFields({ ...editFields, name: e.target.value })} />
-//                               <input value={editFields.type} onChange={e => setEditFields({ ...editFields, type: e.target.value })} />
-//                               <input value={editFields.owner} onChange={e => setEditFields({ ...editFields, owner: e.target.value })} />
-//                               <select value={editFields.status} onChange={e => setEditFields({ ...editFields, status: e.target.value })}>
-//                                 {Object.keys(statusColumns).map(s => <option key={s} value={s}>{statusColumns[s].title}</option>)}
-//                               </select>
-//                               <div style={{ display: "flex", gap: "0.5rem" }}>
-//                                 <button onClick={() => saveEdit(a.id)} style={{ background: "#36B37E", color: "#fff", border: "none", borderRadius: "4px", padding: "0.25rem 0.5rem" }}>Save</button>
-//                                 <button onClick={cancelEdit} style={{ background: "#DE350B", color: "#fff", border: "none", borderRadius: "4px", padding: "0.25rem 0.5rem" }}>Cancel</button>
-//                               </div>
-//                             </div>
-//                           ) : (
-//                             <div onClick={() => startEditing(a)} style={{ cursor: "pointer" }}>
-//                               <div style={{ fontWeight: "bold" }}>{a.name}</div>
-//                               <div style={{ fontSize: "0.85rem", color: "#555" }}>{a.type} | {a.owner || "-"}</div>
-//                             </div>
-//                           )}
-
-//                           {/* Hover Toolbar */}
-//                           {hoveredId === a.id && editingId !== a.id && (
-//                             <div style={{
-//                               position: "absolute",
-//                               top: "4px",
-//                               right: "4px",
-//                               display: "flex",
-//                               gap: "0.5rem"
-//                             }}>
-//                               <button onClick={() => startEditing(a)} style={{ background: "transparent", border: "none", color: "#0052CC", cursor: "pointer", fontWeight: "bold" }}>Edit</button>
-//                               <button onClick={() => deleteAsset(a.id)} style={{ background: "transparent", border: "none", color: "#DE350B", cursor: "pointer", fontWeight: "bold" }}>Delete</button>
-//                             </div>
-//                           )}
-//                         </div>
-//                       )}
-//                     </Draggable>
-//                   ))}
-//                   {provided.placeholder}
-
-//                   {/* Quick Add in Column */}
-//                   <div style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-//                     <input placeholder="Name" value={quickAdd[status]?.name || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], name: e.target.value } }))} />
-//                     <input placeholder="Type" value={quickAdd[status]?.type || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], type: e.target.value } }))} />
-//                     <input placeholder="Owner" value={quickAdd[status]?.owner || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], owner: e.target.value } }))} />
-//                     <button onClick={() => add(status)} style={{ background: "#0052CC", color: "#fff", border: "none", borderRadius: "4px", padding: "0.25rem 0.5rem", cursor: "pointer" }}>Add</button>
+//             {/* Assets */}
+//             {groupedAssets[status].map((a) => (
+//               <div 
+//                 key={a.id}
+//                 draggable={editingId !== a.id}
+//                 onDragStart={(e) => handleDragStart(e, a)}
+//                 onMouseEnter={() => setHoveredId(a.id)}
+//                 onMouseLeave={() => setHoveredId(null)}
+//                 style={{
+//                   padding: "1rem",
+//                   marginBottom: "0.75rem",
+//                   borderRadius: "8px",
+//                   background: statusColumns[status].color,
+//                   color: "#fff",
+//                   fontWeight: "600",
+//                   boxShadow: draggedAsset?.id === a.id ? "0 4px 12px rgba(0,0,0,0.2)" : "0 2px 4px rgba(0,0,0,0.1)",
+//                   position: "relative",
+//                   cursor: editingId === a.id ? "default" : "move",
+//                   opacity: draggedAsset?.id === a.id ? 0.5 : 1
+//                 }}>
+//                 {editingId === a.id ? (
+//                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+//                     <input value={editFields.name} onChange={e => setEditFields({ ...editFields, name: e.target.value })} 
+//                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
+//                     <input value={editFields.type} onChange={e => setEditFields({ ...editFields, type: e.target.value })} 
+//                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
+//                     <input value={editFields.owner} onChange={e => setEditFields({ ...editFields, owner: e.target.value })} 
+//                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
+//                     <select value={editFields.status} onChange={e => setEditFields({ ...editFields, status: e.target.value })}
+//                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}>
+//                       {Object.keys(statusColumns).map(s => <option key={s} value={s}>{statusColumns[s].title}</option>)}
+//                     </select>
+//                     <div style={{ display: "flex", gap: "0.5rem" }}>
+//                       <button onClick={() => saveEdit(a.id)} style={{ background: "#36B37E", color: "#fff", border: "none", borderRadius: "4px", padding: "0.5rem", flex: 1, cursor: "pointer" }}>Save</button>
+//                       <button onClick={cancelEdit} style={{ background: "#DE350B", color: "#fff", border: "none", borderRadius: "4px", padding: "0.5rem", flex: 1, cursor: "pointer" }}>Cancel</button>
+//                     </div>
 //                   </div>
+//                 ) : (
+//                   <div onClick={() => startEditing(a)} style={{ cursor: "pointer" }}>
+//                     <div style={{ fontWeight: "bold", fontSize: "1rem" }}>{a.name}</div>
+//                     <div style={{ fontSize: "0.8rem", marginTop: "0.25rem", opacity: 0.9 }}>
+//                       {a.type} {a.owner ? `| ${a.owner}` : ""}
+//                     </div>
+//                   </div>
+//                 )}
 
-//                 </div>
-//               )}
-//             </Droppable>
-//           ))}
-//         </div>
-//       </DragDropContext>
+//                 {/* Hover Toolbar */}
+//                 {hoveredId === a.id && editingId !== a.id && (
+//                   <div style={{
+//                     position: "absolute",
+//                     top: "4px",
+//                     right: "4px",
+//                     display: "flex",
+//                     gap: "0.5rem"
+//                   }}>
+//                     <button onClick={(e) => { e.stopPropagation(); startEditing(a); }} style={{ background: "rgba(255,255,255,0.9)", border: "none", color: "#0052CC", cursor: "pointer", fontWeight: "bold", padding: "0.25rem 0.5rem", borderRadius: "4px" }}>Edit</button>
+//                     <button onClick={(e) => { e.stopPropagation(); deleteAsset(a.id); }} style={{ background: "rgba(255,255,255,0.9)", border: "none", color: "#DE350B", cursor: "pointer", fontWeight: "bold", padding: "0.25rem 0.5rem", borderRadius: "4px" }}>Delete</button>
+//                   </div>
+//                 )}
+//               </div>
+//             ))}
+
+//             {/* Quick Add in Column */}
+//             <div style={{ marginTop: "0.75rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+//               <input placeholder="Name" value={quickAdd[status]?.name || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], name: e.target.value } }))} 
+//                 style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
+//               <input placeholder="Type" value={quickAdd[status]?.type || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], type: e.target.value } }))} 
+//                 style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
+//               <input placeholder="Owner" value={quickAdd[status]?.owner || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], owner: e.target.value } }))} 
+//                 style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
+//               <button onClick={() => add(status)} style={{ background: "#fff", color: "#333", border: "none", borderRadius: "4px", padding: "0.5rem", cursor: "pointer", fontWeight: "600" }}>Add</button>
+//             </div>
+//           </div>
+//         ))}
+//       </div>
 //     </div>
 //   );
 // }
+
+
 
 
 
@@ -209,9 +231,9 @@ import React, { useEffect, useState } from "react";
 
 // Mock API functions
 const mockAssets = [
-  { id: "1", name: "Dev Laptop", type: "Laptop", owner: "John", status: "active" },
-  { id: "2", name: "User2 Laptop", type: "Laptop", owner: "User Board Share", status: "maintenance" },
-  { id: "3", name: "User3 Laptop", type: "Laptop", owner: "User Board Share", status: "inactive" },
+  { id: "1", email: "john@example.com", type: "Laptop", location: "Work From Office", status: "active" },
+  { id: "2", email: "user2@example.com", type: "Charger", location: "Work From Home", status: "maintenance" },
+  { id: "3", email: "user3@example.com", type: "Network Issue", location: "Work From Home", status: "inactive" },
 ];
 
 let assetsDB = [...mockAssets];
@@ -226,9 +248,9 @@ const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9
 
 export default function AssetsBoard() {
   const [assets, setAssets] = useState([]);
-  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [type, setType] = useState("Laptop");
-  const [owner, setOwner] = useState("");
+  const [location, setLocation] = useState("Work From Office");
   const [editingId, setEditingId] = useState(null);
   const [editFields, setEditFields] = useState({});
   const [hoveredId, setHoveredId] = useState(null);
@@ -240,17 +262,22 @@ export default function AssetsBoard() {
   }, []);
 
   const add = async (status = "active") => {
-    const assetName = status === "form" ? name : quickAdd[status]?.name;
+    const assetEmail = status === "form" ? email : quickAdd[status]?.email;
     const assetType = status === "form" ? type : quickAdd[status]?.type || "Laptop";
-    const assetOwner = status === "form" ? owner : quickAdd[status]?.owner || "";
-    if (!assetName?.trim()) return;
+    const assetLocation = status === "form" ? location : quickAdd[status]?.location || "Work From Office";
+    if (!assetEmail?.trim()) return;
 
-    const a = { id: generateId(), name: assetName, type: assetType, owner: assetOwner, status: status === "form" ? "active" : status };
+    const a = { id: generateId(), email: assetEmail, type: assetType, location: assetLocation, status: status === "form" ? "active" : status };
     await addAsset(a);
     setAssets(await listAssets());
 
-    if (status === "form") { setName(""); setType("Laptop"); setOwner(""); }
-    else { setQuickAdd(prev => ({ ...prev, [status]: { name: "", type: "", owner: "" } })); }
+    if (status === "form") {
+      setEmail("");
+      setType("Laptop");
+      setLocation("Work From Office");
+    } else {
+      setQuickAdd((prev) => ({ ...prev, [status]: { email: "", type: "Laptop", location: "Work From Office" } }));
+    }
   };
 
   const statusColumns = {
@@ -260,7 +287,7 @@ export default function AssetsBoard() {
   };
 
   const groupedAssets = Object.keys(statusColumns).reduce((acc, status) => {
-    acc[status] = assets.filter(a => a.status === status);
+    acc[status] = assets.filter((a) => a.status === status);
     return acc;
   }, {});
 
@@ -278,15 +305,23 @@ export default function AssetsBoard() {
     e.preventDefault();
     if (draggedAsset && draggedAsset.status !== newStatus) {
       const updatedAsset = { ...draggedAsset, status: newStatus };
-      setAssets(assets.map(a => (a.id === draggedAsset.id ? updatedAsset : a)));
+      setAssets(assets.map((a) => (a.id === draggedAsset.id ? updatedAsset : a)));
     }
     setDraggedAsset(null);
   };
 
-  const startEditing = (asset) => { setEditingId(asset.id); setEditFields({ ...asset }); };
-  const saveEdit = (id) => { setAssets(assets.map(a => (a.id === id ? { ...a, ...editFields } : a))); setEditingId(null); };
+  const startEditing = (asset) => {
+    setEditingId(asset.id);
+    setEditFields({ ...asset });
+  };
+
+  const saveEdit = (id) => {
+    setAssets(assets.map((a) => (a.id === id ? { ...a, ...editFields } : a)));
+    setEditingId(null);
+  };
+
   const cancelEdit = () => setEditingId(null);
-  const deleteAsset = (id) => setAssets(assets.filter(a => a.id !== id));
+  const deleteAsset = (id) => setAssets(assets.filter((a) => a.id !== id));
 
   return (
     <div style={{ padding: "2rem", fontFamily: "Arial, sans-serif", background: "#D0F0F4", minHeight: "100vh" }}>
@@ -296,52 +331,86 @@ export default function AssetsBoard() {
       </div>
 
       {/* Add Asset Top Form */}
-      <div style={{
-        marginBottom: "2rem",
-        background: "#fff",
-        padding: "1.5rem",
-        borderRadius: "8px",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
-      }}>
+      <div
+        style={{
+          marginBottom: "2rem",
+          background: "#fff",
+          padding: "1.5rem",
+          borderRadius: "8px",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+        }}
+      >
         <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem" }}>Add Asset</h2>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-          <input placeholder="Name" value={name} onChange={e => setName(e.target.value)}
-            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }} />
-          <input placeholder="Type" value={type} onChange={e => setType(e.target.value)}
-            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }} />
-          <input placeholder="Owner" value={owner} onChange={e => setOwner(e.target.value)}
-            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }} />
-          <button onClick={() => add("form")} style={{ padding: "0.5rem 1rem", background: "#0052CC", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}>Add</button>
+          <input
+            placeholder="Email ID"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+          />
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+          >
+            <option>Laptop</option>
+            <option>Charger</option>
+            <option>Network Issue</option>
+          </select>
+          <select
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+          >
+            <option>Work From Home</option>
+            <option>Work From Office</option>
+          </select>
+          <button
+            onClick={() => add("form")}
+            style={{
+              padding: "0.5rem 1rem",
+              background: "#0052CC",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            Add
+          </button>
         </div>
       </div>
 
       {/* Kanban Board */}
       <div style={{ display: "flex", gap: "1.5rem" }}>
-        {Object.keys(statusColumns).map(status => (
-          <div 
+        {Object.keys(statusColumns).map((status) => (
+          <div
             key={status}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, status)}
-            style={{ 
-              flex: 1, 
-              background: statusColumns[status].bgColor, 
-              padding: "1.5rem", 
-              borderRadius: "12px", 
-              minHeight: "400px" 
-            }}>
-            <h3 style={{ 
-              color: statusColumns[status].color, 
-              fontSize: "1.25rem", 
-              fontWeight: "bold",
-              marginBottom: "1rem",
-              textAlign: "center"
-            }}>
+            style={{
+              flex: 1,
+              background: statusColumns[status].bgColor,
+              padding: "1.5rem",
+              borderRadius: "12px",
+              minHeight: "400px",
+            }}
+          >
+            <h3
+              style={{
+                color: statusColumns[status].color,
+                fontSize: "1.25rem",
+                fontWeight: "bold",
+                marginBottom: "1rem",
+                textAlign: "center",
+              }}
+            >
               {statusColumns[status].title}
             </h3>
 
             {/* Assets */}
             {groupedAssets[status].map((a) => (
-              <div 
+              <div
                 key={a.id}
                 draggable={editingId !== a.id}
                 onDragStart={(e) => handleDragStart(e, a)}
@@ -354,48 +423,133 @@ export default function AssetsBoard() {
                   background: statusColumns[status].color,
                   color: "#fff",
                   fontWeight: "600",
-                  boxShadow: draggedAsset?.id === a.id ? "0 4px 12px rgba(0,0,0,0.2)" : "0 2px 4px rgba(0,0,0,0.1)",
+                  boxShadow:
+                    draggedAsset?.id === a.id ? "0 4px 12px rgba(0,0,0,0.2)" : "0 2px 4px rgba(0,0,0,0.1)",
                   position: "relative",
                   cursor: editingId === a.id ? "default" : "move",
-                  opacity: draggedAsset?.id === a.id ? 0.5 : 1
-                }}>
+                  opacity: draggedAsset?.id === a.id ? 0.5 : 1,
+                }}
+              >
                 {editingId === a.id ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                    <input value={editFields.name} onChange={e => setEditFields({ ...editFields, name: e.target.value })} 
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
-                    <input value={editFields.type} onChange={e => setEditFields({ ...editFields, type: e.target.value })} 
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
-                    <input value={editFields.owner} onChange={e => setEditFields({ ...editFields, owner: e.target.value })} 
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
-                    <select value={editFields.status} onChange={e => setEditFields({ ...editFields, status: e.target.value })}
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}>
-                      {Object.keys(statusColumns).map(s => <option key={s} value={s}>{statusColumns[s].title}</option>)}
+                    <input
+                      value={editFields.email}
+                      onChange={(e) => setEditFields({ ...editFields, email: e.target.value })}
+                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                    />
+                    <select
+                      value={editFields.type}
+                      onChange={(e) => setEditFields({ ...editFields, type: e.target.value })}
+                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                    >
+                      <option>Laptop</option>
+                      <option>Charger</option>
+                      <option>Network Issue</option>
+                    </select>
+                    <select
+                      value={editFields.location}
+                      onChange={(e) => setEditFields({ ...editFields, location: e.target.value })}
+                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                    >
+                      <option>Work From Home</option>
+                      <option>Work From Office</option>
+                    </select>
+                    <select
+                      value={editFields.status}
+                      onChange={(e) => setEditFields({ ...editFields, status: e.target.value })}
+                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                    >
+                      {Object.keys(statusColumns).map((s) => (
+                        <option key={s} value={s}>
+                          {statusColumns[s].title}
+                        </option>
+                      ))}
                     </select>
                     <div style={{ display: "flex", gap: "0.5rem" }}>
-                      <button onClick={() => saveEdit(a.id)} style={{ background: "#36B37E", color: "#fff", border: "none", borderRadius: "4px", padding: "0.5rem", flex: 1, cursor: "pointer" }}>Save</button>
-                      <button onClick={cancelEdit} style={{ background: "#DE350B", color: "#fff", border: "none", borderRadius: "4px", padding: "0.5rem", flex: 1, cursor: "pointer" }}>Cancel</button>
+                      <button
+                        onClick={() => saveEdit(a.id)}
+                        style={{
+                          background: "#36B37E",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "4px",
+                          padding: "0.5rem",
+                          flex: 1,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={cancelEdit}
+                        style={{
+                          background: "#DE350B",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "4px",
+                          padding: "0.5rem",
+                          flex: 1,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Cancel
+                      </button>
                     </div>
                   </div>
                 ) : (
                   <div onClick={() => startEditing(a)} style={{ cursor: "pointer" }}>
-                    <div style={{ fontWeight: "bold", fontSize: "1rem" }}>{a.name}</div>
+                    <div style={{ fontWeight: "bold", fontSize: "1rem" }}>{a.email}</div>
                     <div style={{ fontSize: "0.8rem", marginTop: "0.25rem", opacity: 0.9 }}>
-                      {a.type} {a.owner ? `| ${a.owner}` : ""}
+                      {a.type} | {a.location}
                     </div>
                   </div>
                 )}
 
                 {/* Hover Toolbar */}
                 {hoveredId === a.id && editingId !== a.id && (
-                  <div style={{
-                    position: "absolute",
-                    top: "4px",
-                    right: "4px",
-                    display: "flex",
-                    gap: "0.5rem"
-                  }}>
-                    <button onClick={(e) => { e.stopPropagation(); startEditing(a); }} style={{ background: "rgba(255,255,255,0.9)", border: "none", color: "#0052CC", cursor: "pointer", fontWeight: "bold", padding: "0.25rem 0.5rem", borderRadius: "4px" }}>Edit</button>
-                    <button onClick={(e) => { e.stopPropagation(); deleteAsset(a.id); }} style={{ background: "rgba(255,255,255,0.9)", border: "none", color: "#DE350B", cursor: "pointer", fontWeight: "bold", padding: "0.25rem 0.5rem", borderRadius: "4px" }}>Delete</button>
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "4px",
+                      right: "4px",
+                      display: "flex",
+                      gap: "0.5rem",
+                    }}
+                  >
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startEditing(a);
+                      }}
+                      style={{
+                        background: "rgba(255,255,255,0.9)",
+                        border: "none",
+                        color: "#0052CC",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteAsset(a.id);
+                      }}
+                      style={{
+                        background: "rgba(255,255,255,0.9)",
+                        border: "none",
+                        color: "#DE350B",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      Delete
+                    </button>
                   </div>
                 )}
               </div>
@@ -403,13 +557,58 @@ export default function AssetsBoard() {
 
             {/* Quick Add in Column */}
             <div style={{ marginTop: "0.75rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              <input placeholder="Name" value={quickAdd[status]?.name || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], name: e.target.value } }))} 
-                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
-              <input placeholder="Type" value={quickAdd[status]?.type || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], type: e.target.value } }))} 
-                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
-              <input placeholder="Owner" value={quickAdd[status]?.owner || ""} onChange={e => setQuickAdd(prev => ({ ...prev, [status]: { ...prev[status], owner: e.target.value } }))} 
-                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }} />
-              <button onClick={() => add(status)} style={{ background: "#fff", color: "#333", border: "none", borderRadius: "4px", padding: "0.5rem", cursor: "pointer", fontWeight: "600" }}>Add</button>
+              <input
+                placeholder="Email ID"
+                value={quickAdd[status]?.email || ""}
+                onChange={(e) =>
+                  setQuickAdd((prev) => ({
+                    ...prev,
+                    [status]: { ...prev[status], email: e.target.value },
+                  }))
+                }
+                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+              />
+              <select
+                value={quickAdd[status]?.type || "Laptop"}
+                onChange={(e) =>
+                  setQuickAdd((prev) => ({
+                    ...prev,
+                    [status]: { ...prev[status], type: e.target.value },
+                  }))
+                }
+                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+              >
+                <option>Laptop</option>
+                <option>Charger</option>
+                <option>Network Issue</option>
+              </select>
+              <select
+                value={quickAdd[status]?.location || "Work From Office"}
+                onChange={(e) =>
+                  setQuickAdd((prev) => ({
+                    ...prev,
+                    [status]: { ...prev[status], location: e.target.value },
+                  }))
+                }
+                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+              >
+                <option>Work From Home</option>
+                <option>Work From Office</option>
+              </select>
+              <button
+                onClick={() => add(status)}
+                style={{
+                  background: "#fff",
+                  color: "#333",
+                  border: "none",
+                  borderRadius: "4px",
+                  padding: "0.5rem",
+                  cursor: "pointer",
+                  fontWeight: "600",
+                }}
+              >
+                Add
+              </button>
             </div>
           </div>
         ))}
