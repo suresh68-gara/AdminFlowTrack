@@ -21,8 +21,7 @@ If you'd like, next steps I can do now (pick any or say "all"):
 - Implement advanced components: epic panel, burndown, cumulative flow, Gantt integration
 
 
-## Accessibility & A11y features added
-
+## Accessibility & A11y features added.
 
 - Jira-like color tokens & typography approximated.
 - Keyboard controls for Kanban cards (ArrowLeft/ArrowRight) and accessible move buttons.
