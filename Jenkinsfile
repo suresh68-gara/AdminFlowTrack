@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "ticketingapp"
+        IMAGE_NAME = "ticketing-app"
         CONTAINER_NAME = "ticketingtool"
     }
 
@@ -10,7 +10,7 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/vunathiprojects/TicketingTool.git'
+                    url: 'https://github.com/krishnamounikavengala/TicketingTool.git'
             }
         }
 
