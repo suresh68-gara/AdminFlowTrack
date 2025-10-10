@@ -20,6 +20,9 @@ FROM nginx:alpine
 # Copy the built React files from the previous stage
 COPY --from=build /app/build /usr/share/nginx/html
 
+# Copy custom Nginx configuration for SPA routing
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 # Expose port 80 to the host
 EXPOSE 80
 
