@@ -1,7 +1,6 @@
 
 
-
-//================================================================================
+//after the deployment
 
 import React, { useEffect, useState } from 'react';
 import { listProjects, addProject, deleteProject, updateProject } from '../../services/mockApi';
@@ -39,18 +38,48 @@ function InputField({ label, value, onChange, icon: Icon, placeholder, maxLength
   );
 }
 
+// Reusable textarea component for description
+function TextAreaField({ label, value, onChange, placeholder, rows = 3 }) {
+  return (
+    <div style={{ marginBottom: '1rem' }}>
+      <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '0.25rem', color: '#172B4D' }}>
+        {label}
+      </label>
+      <textarea
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        rows={rows}
+        style={{
+          width: '100%',
+          padding: '8px',
+          border: '1px solid #DFE1E6',
+          borderRadius: '4px',
+          outline: 'none',
+          fontSize: '14px',
+          background: '#D0F0F4',
+          resize: 'vertical',
+          fontFamily: 'inherit',
+        }}
+      />
+    </div>
+  );
+}
+
 export default function ProjectList() {
   const [projects, setProjects] = useState([]);
   const [name, setName] = useState('');
   const [key, setKey] = useState('');
   const [type, setType] = useState('Software');
   const [leadsInput, setLeadsInput] = useState('');
+  const [description, setDescription] = useState(''); // Added description state
   const [expanded, setExpanded] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState('');
   const [editKey, setEditKey] = useState('');
   const [editType, setEditType] = useState('');
   const [editLeadsInput, setEditLeadsInput] = useState('');
+  const [editDescription, setEditDescription] = useState(''); // Added edit description state
 
   useEffect(() => {
     loadProjects();
@@ -77,7 +106,7 @@ export default function ProjectList() {
       leads: leadsInput
         ? leadsInput.split(',').map(l => l.trim()).filter(l => l)
         : ['Unassigned'],
-      description: '',
+      description: description || '', // Include description
       lastUpdated: now,
       createdAt: now,
     };
@@ -86,6 +115,7 @@ export default function ProjectList() {
     setKey('');
     setLeadsInput('');
     setType('Software');
+    setDescription(''); // Reset description
     loadProjects();
   };
 
@@ -99,7 +129,8 @@ export default function ProjectList() {
     setEditName(p.name);
     setEditKey(p.key);
     setEditType(p.type);
-    setEditLeadsInput((p.leads || []).join(', ')); // FIX: Added null check
+    setEditLeadsInput((p.leads || []).join(', '));
+    setEditDescription(p.description || ''); // Set description for editing
   };
 
   const saveEdit = async (id) => {
@@ -111,6 +142,7 @@ export default function ProjectList() {
       leads: editLeadsInput
         ? editLeadsInput.split(',').map(l => l.trim()).filter(l => l)
         : ['Unassigned'],
+      description: editDescription, // Save description
       lastUpdated: new Date().toISOString(),
     };
     await updateProject(id, updated);
@@ -129,13 +161,22 @@ export default function ProjectList() {
   return (
     <div style={{ display: 'flex', height: '100vh' }}>
       {/* Sidebar create project form */}
-      <div style={{ width: '320px', borderRight: '1px solid #DFE1E6', padding: '1rem', background: '#D0F0F4' }}>
+      <div style={{ width: '320px', borderRight: '1px solid #DFE1E6', padding: '1rem', background: '#D0F0F4', overflowY: 'auto' }}>
         <h2 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '1rem' }}>Create Project</h2>
 
         <InputField label="Project Name" value={name} onChange={e => setName(e.target.value)} placeholder="Enter project name" />
         <InputField label="Project Key" value={key} onChange={e => setKey(e.target.value)} placeholder="e.g. PROJ" maxLength={10} />
         <InputField label="Project Type" value={type} onChange={e => setType(e.target.value)} placeholder="Software, Business..." />
         <InputField label="Leads (comma separated)" value={leadsInput} onChange={e => setLeadsInput(e.target.value)} placeholder="John Doe, Jane Smith" icon={FiUsers} />
+        
+        {/* Added Description Field */}
+        <TextAreaField 
+          label="Description" 
+          value={description} 
+          onChange={e => setDescription(e.target.value)} 
+          placeholder="Enter project description (optional)"
+          rows={4}
+        />
 
         <button
           onClick={createProject}
@@ -151,9 +192,10 @@ export default function ProjectList() {
             alignItems: 'center',
             justifyContent: 'center',
             fontSize: '14px',
+            fontWeight: '500',
           }}
         >
-          <FiPlus style={{ marginRight: '6px' }} /> Create Project
+          Create Project
         </button>
       </div>
 
@@ -162,7 +204,7 @@ export default function ProjectList() {
         <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '1.5rem' }}>Projects</h2>
 
         <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
-          {(projects || []).map(p => ( // FIX: Added null check for projects
+          {(projects || []).map(p => (
             <div
               key={p.id}
               style={{
@@ -180,6 +222,16 @@ export default function ProjectList() {
                   <InputField label="Key" value={editKey} onChange={e => setEditKey(e.target.value)} />
                   <InputField label="Type" value={editType} onChange={e => setEditType(e.target.value)} />
                   <InputField label="Leads" value={editLeadsInput} onChange={e => setEditLeadsInput(e.target.value)} />
+                  
+                  {/* Added Editable Description Field */}
+                  <TextAreaField 
+                    label="Description" 
+                    value={editDescription} 
+                    onChange={e => setEditDescription(e.target.value)} 
+                    placeholder="Enter project description"
+                    rows={3}
+                  />
+                  
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
                     <button onClick={() => saveEdit(p.id)} style={{ background: '#36B37E', color: '#fff', border: 'none', padding: '6px 10px', borderRadius: '4px', cursor: 'pointer' }}>
                       <FiCheck />
@@ -198,7 +250,7 @@ export default function ProjectList() {
                   </h3>
                   <p style={{ fontSize: '13px', color: '#6B778C', marginBottom: '0.5rem' }}>{p.type || 'Software'} Project</p>
                   <p style={{ fontSize: '13px', marginBottom: '0.5rem' }}>Key: {p.key || 'N/A'}</p>
-                  <p style={{ fontSize: '13px', marginBottom: '0.5rem' }}>Leads: {getLeadsDisplay(p)}</p> {/* FIX: Using safe function */}
+                  <p style={{ fontSize: '13px', marginBottom: '0.5rem' }}>Leads: {getLeadsDisplay(p)}</p>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -254,7 +306,7 @@ export default function ProjectList() {
             </div>
           ))}
 
-          {(projects || []).length === 0 && ( // FIX: Added null check
+          {(projects || []).length === 0 && (
             <div
               style={{
                 gridColumn: '1 / -1',
