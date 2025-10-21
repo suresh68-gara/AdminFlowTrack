@@ -233,7 +233,7 @@ function Layout() {
     { path: boardPath, label: 'Boards', icon: '📊' }, // Use the dynamic path
     { path: '/assets', label: 'Assets', icon: '🖼️' },
     { path: '/timeline', label: 'Timeline', icon: '📅' },
-    { path: '/users', label: 'Users', icon: '👥' },
+    { path: '/users', label: 'Profile', icon: '👥' },
   ];
 
   return (

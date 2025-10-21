@@ -1,10 +1,9 @@
-
-
-//////////////////////////////////////////////////////////////////
-//for updated the ticket
+// ok
 
 // import React, { useEffect, useState } from 'react';
 // import { useParams } from 'react-router-dom';
+// import { FiUpload } from 'react-icons/fi'; // Import for upload icon
+
 
 // const mockIssues = [
 //   { id: 'i1', epic: 'p1', epicName: 'Frontend', status: 'todo', type: 'Task', title: 'Setup repo', assignee: 'John Doe', storyPoints: 3, labels: [], dueDate: '2025-09-30', reporter: 'admin', priority: 'High', startDate: '2025-09-15', description: '', subtasks: '', comments: '' },
@@ -52,6 +51,7 @@
 
 // export default function KanbanBoard() {
 //   const { projectId } = useParams();
+//   const [profileFile, setProfileFile] = useState(null); // New state for file input
 //   const [issues, setIssues] = useState([]);
 //   const [epics, setEpics] = useState([]);
 //   const [openSwimlanes, setOpenSwimlanes] = useState({});
@@ -70,6 +70,21 @@
 //   const [columnInput, setColumnInput] = useState('');
 //   const [hoveredAssigneeId, setHoveredAssigneeId] = useState(null);
 //   const [modalPosition, setModalPosition] = useState({ top: 0, left: 0 });
+
+//     const handleNewUserChange = (e) => {
+//     if (e.target.files && e.target.files[0]) {
+//       setProfileFile(e.target.files[0]);
+//       // Also update editIssue if you want to keep the file info within issue object (optional)
+//       handleUpdateField('profileFile', e.target.files[0]);
+//     }
+//   };
+
+//   useEffect(() => {
+//     const fetchData = async () => {
+//       // ...existing fetch logic unchanged
+//     };
+//     fetchData();
+//   }, [projectId]);
 
 //   useEffect(() => {
 //     const fetchData = async () => {
@@ -430,6 +445,7 @@
 //       )}
 
 //       {/* Issue modal */}
+//      {/* Issue modal */}
 //       {selectedIssue && editIssue && (
 //         <div className="modal-overlay" onClick={() => setSelectedIssue(null)}>
 //           <div className="modal" onClick={e => e.stopPropagation()}>
@@ -441,20 +457,40 @@
 //             <div className="modal-field"><label>Description</label><textarea value={editIssue.description} onChange={e => handleUpdateField('description', e.target.value)} /></div>
 //             <div className="modal-field"><label>Subtasks</label><input value={editIssue.subtasks} onChange={e => handleUpdateField('subtasks', e.target.value)} /></div>
 //             <div className="modal-field"><label>Comments</label><textarea value={editIssue.comments} onChange={e => handleUpdateField('comments', e.target.value)} /></div>
-//             <div className="modal-field"><label>Status</label>
+//             <div className="modal-field">
+//               <label>Status</label>
 //               <select value={editIssue.status} onChange={e => handleUpdateField('status', e.target.value)}>
-//                 {columnsByLane[editIssue.epic]?.map(st => <option key={st} value={st}>{st}</option>) || defaultStatuses.map(st => <option key={st} value={st}>{st}</option>)}
+//                 {(columnsByLane[editIssue.epic] || defaultStatuses).map(st => <option key={st} value={st}>{st}</option>)}
 //               </select>
 //             </div>
 //             <div className="modal-field"><label>Assignee</label><input value={editIssue.assignee} onChange={e => handleUpdateField('assignee', e.target.value)} /></div>
 //             <div className="modal-field"><label>Reporter</label><input disabled value={editIssue.reporter} /></div>
-//             <div className="modal-field"><label>Priority</label>
+//             <div className="modal-field">
+//               <label>Priority</label>
 //               <select value={editIssue.priority} onChange={e => handleUpdateField('priority', e.target.value)}>
 //                 <option>Low</option><option>Medium</option><option>High</option>
 //               </select>
 //             </div>
 //             <div className="modal-field"><label>Due Date</label><input type="date" value={editIssue.dueDate} onChange={e => handleUpdateField('dueDate', e.target.value)} /></div>
 //             <div className="modal-field"><label>Start Date</label><input type="date" value={editIssue.startDate} onChange={e => handleUpdateField('startDate', e.target.value)} /></div>
+
+//             {/* Added profile picture file input */}
+//             <div className="modal-field">
+//               <label className="input-label">Attach File</label>
+//               <label htmlFor="profileFile" className="file-upload-btn" style={{cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 12px', border: '1px solid #dfe5e5', borderRadius: '6px', background: '#f5f6f8', color: '#172b4d'}}>
+//                 <FiUpload className="btn-icon" />
+//                 {profileFile ? profileFile.name : 'Choose File'}
+//               </label>
+//               <input
+//                 id="profileFile"
+//                 type="file"
+//                 name="profileFile"
+//                 onChange={handleNewUserChange}
+//                 accept="image/*"
+//                 style={{ display: 'none' }}
+//               />
+//             </div>
+
 //             <div className="modal-actions" style={{ gridColumn: "span 3", alignItems: 'center' }}>
 //               <button className="btn-reset" onClick={handleReset}>Reset</button>
 //               <button className="btn-save" onClick={handleSave}>Save</button>
@@ -470,6 +506,7 @@
 //           </div>
 //         </div>
 //       )}
+
 
 //       {/* Inline CSS styles */}
 //       <style>{`
@@ -1004,7 +1041,14 @@
 
 
 
-// //======================================================================================
+
+
+
+
+
+
+// updated code 
+
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -1474,28 +1518,14 @@ export default function KanbanBoard() {
             <div className="modal-field">
               <label>Priority</label>
               <select value={editIssue.priority} onChange={e => handleUpdateField('priority', e.target.value)}>
-                <option>Low</option><option>Medium</option><option>High</option>
+                <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
               </select>
             </div>
             <div className="modal-field"><label>Due Date</label><input type="date" value={editIssue.dueDate} onChange={e => handleUpdateField('dueDate', e.target.value)} /></div>
             <div className="modal-field"><label>Start Date</label><input type="date" value={editIssue.startDate} onChange={e => handleUpdateField('startDate', e.target.value)} /></div>
 
             {/* Added profile picture file input */}
-            <div className="modal-field">
-              <label className="input-label">Attach File</label>
-              <label htmlFor="profileFile" className="file-upload-btn" style={{cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 12px', border: '1px solid #dfe5e5', borderRadius: '6px', background: '#f5f6f8', color: '#172b4d'}}>
-                <FiUpload className="btn-icon" />
-                {profileFile ? profileFile.name : 'Choose File'}
-              </label>
-              <input
-                id="profileFile"
-                type="file"
-                name="profileFile"
-                onChange={handleNewUserChange}
-                accept="image/*"
-                style={{ display: 'none' }}
-              />
-            </div>
+
 
             <div className="modal-actions" style={{ gridColumn: "span 3", alignItems: 'center' }}>
               <button className="btn-reset" onClick={handleReset}>Reset</button>
