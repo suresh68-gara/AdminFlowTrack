@@ -1,19 +1,26 @@
-// this code is ok 
+// ok 
 
 
 // import React, { useEffect, useState } from 'react';
 // import { listUsers, addUser, updateUser, deleteUser } from '../../services/mockApi';
 // import { v4 as uuidv4 } from 'uuid';
 // import {
-//   FiUserPlus, FiEdit2, FiTrash2, FiCheck, FiX, FiSearch, FiUpload,
+//   FiUserPlus, FiEdit2, FiTrash2, FiCheck, FiX, FiSearch,
 //   FiPlus, FiMinus
 // } from 'react-icons/fi';
 
 // const ROLES_KEY = 'user-management-roles';
 // const DEPARTMENTS_KEY = 'user-management-departments';
 
-// const defaultRoles = ['Admin', 'Manager', 'Developer', 'Reporter'];
-// const defaultDepartments = ['Engineering', 'Sales', 'HR', 'Marketing'];
+// const defaultRoles = [
+//   'Admin', 'Manager', 'Developer', 'Reporter',
+//   'Senior Associate Developer', 'Associate Developer', 'HR', 'Administrator'
+// ];
+// const defaultDepartments = [
+//   'Engineering', 'Sales', 'HR', 'Marketing',
+//   'Frontend', 'Backend', 'Middleware', 'AIML',
+//   'DevOps', 'Testing', 'Flowtrack', 'Network', 'Administrator'
+// ];
 
 // function getStored(key, fallback) {
 //   const saved = localStorage.getItem(key);
@@ -42,17 +49,10 @@
 //   };
 
 //   const [users, setUsers] = useState([]);
-//   const [newUserForm, setNewUserForm] = useState(defaultNewUser);
-//   const [editingId, setEditingId] = useState(null);
-//   const [editForm, setEditForm] = useState({});
 //   const [searchTerm, setSearchTerm] = useState('');
 //   const [error, setError] = useState(null);
-
-//   // Roles & Departments state
 //   const [roles, setRoles] = useState(() => getStored(ROLES_KEY, defaultRoles));
 //   const [departments, setDepartments] = useState(() => getStored(DEPARTMENTS_KEY, defaultDepartments));
-
-//   // Modal state
 //   const [showRoleModal, setShowRoleModal] = useState(false);
 //   const [showDepartmentModal, setShowDepartmentModal] = useState(false);
 //   const [roleInput, setRoleInput] = useState('');
@@ -60,7 +60,6 @@
 //   const [roleToDelete, setRoleToDelete] = useState('');
 //   const [departmentToDelete, setDepartmentToDelete] = useState('');
 
-//   // Load users on mount
 //   useEffect(() => {
 //     const fetchUsers = async () => {
 //       try {
@@ -74,87 +73,8 @@
 //     fetchUsers();
 //   }, []);
 
-//   // Save roles and departments to localStorage if changed
 //   useEffect(() => { setStored(ROLES_KEY, roles); }, [roles]);
 //   useEffect(() => { setStored(DEPARTMENTS_KEY, departments); }, [departments]);
-
-//   // Handlers
-//   const handleNewUserChange = (e) => {
-//     const { name, value, type, checked, files } = e.target;
-//     setNewUserForm(prev => ({
-//       ...prev,
-//       [name]: type === 'checkbox' ? checked : (type === 'file' ? files[0] : value),
-//     }));
-//   };
-
-//   const handleEditChange = (e) => {
-//     const { name, value, type, checked, files } = e.target;
-//     setEditForm(prev => ({
-//       ...prev,
-//       [name]: type === 'checkbox' ? checked : (type === 'file' ? files[0] : value),
-//     }));
-//   };
-
-//   const create = async () => {
-//     if (!newUserForm.firstName.trim() || !newUserForm.lastName.trim() || !newUserForm.email.trim()) {
-//       setError('First Name, Last Name, and Email are required.');
-//       return;
-//     }
-//     try {
-//       const newUser = {
-//         id: uuidv4(),
-//         ...newUserForm,
-//         name: `${newUserForm.firstName.trim()} ${newUserForm.lastName.trim()}`,
-//         profileFile: newUserForm.profileFile
-//           ? { name: newUserForm.profileFile.name, size: newUserForm.profileFile.size }
-//           : null
-//       };
-//       await addUser(newUser);
-//       const updatedUsers = await listUsers();
-//       setUsers(updatedUsers);
-//       setNewUserForm(defaultNewUser);
-//       setError(null);
-//     } catch (err) {
-//       console.error('Failed to add user:', err);
-//       setError('Failed to add user');
-//     }
-//   };
-
-//   const startEdit = (u) => {
-//     setEditingId(u.id);
-//     setEditForm({ ...u });
-//     setError(null);
-//   };
-
-//   const cancelEdit = () => {
-//     setEditingId(null);
-//     setEditForm({});
-//     setError(null);
-//   };
-
-//   const saveEdit = async (id) => {
-//     if (!editForm.firstName.trim() || !editForm.lastName.trim() || !editForm.email.trim()) {
-//       setError('First Name, Last Name, and Email cannot be empty.');
-//       return;
-//     }
-//     try {
-//       const updatedUser = {
-//         ...editForm,
-//         name: `${editForm.firstName.trim()} ${editForm.lastName.trim()}`,
-//         profileFile: editForm.profileFile && editForm.profileFile.name
-//           ? { name: editForm.profileFile.name, size: editForm.profileFile.size }
-//           : editForm.profileFile
-//       };
-//       await updateUser(updatedUser);
-//       const updatedUsers = await listUsers();
-//       setUsers(updatedUsers);
-//       cancelEdit();
-//       setError(null);
-//     } catch (err) {
-//       console.error('Failed to update user:', err);
-//       setError('User not found or failed to update');
-//     }
-//   };
 
 //   const remove = async (id) => {
 //     try {
@@ -180,833 +100,291 @@
 //     );
 //   });
 
-//   const getRoleColor = (roleOrDepartment) => {
-//     const colors = {
-//       'admin': 'role-admin',
-//       'manager': 'role-manager',
-//       'developer': 'role-developer',
-//       'reporter': 'role-reporter',
-//       'engineering': 'role-developer',
-//       'sales': 'role-sales',
-//       'hr': 'role-hr',
-//       'marketing': 'role-marketing'
-//     };
-//     return colors[roleOrDepartment.toLowerCase()] || '';
-//   };
-
-//   // ---- Modal handlers ----
-//   // Role modals
-//   const openRoleModal = () => { setShowRoleModal(true); setRoleInput(''); setRoleToDelete(''); };
-//   const closeRoleModal = () => { setShowRoleModal(false); setRoleInput(''); setRoleToDelete(''); };
-
-//   const addRole = () => {
-//     const v = roleInput.trim();
-//     if (v && !roles.includes(v)) {
-//       setRoles([...roles, v]);
-//       setRoleInput('');
-//     }
-//   };
-//   const deleteRole = (r) => {
-//     setRoles(roles.filter(role => role !== r));
-//     // Optionally, update forms if current value is deleted
-//     if (newUserForm.role === r) setNewUserForm(prev => ({ ...prev, role: roles[0] || '' }));
-//     if (editForm.role === r) setEditForm(prev => ({ ...prev, role: roles[0] || '' }));
-//     setRoleToDelete('');
-//   };
-
-//   // Department modals
-//   const openDepartmentModal = () => { setShowDepartmentModal(true); setDepartmentInput(''); setDepartmentToDelete(''); };
-//   const closeDepartmentModal = () => { setShowDepartmentModal(false); setDepartmentInput(''); setDepartmentToDelete(''); };
-
-//   const addDepartment = () => {
-//     const v = departmentInput.trim();
-//     if (v && !departments.includes(v)) {
-//       setDepartments([...departments, v]);
-//       setDepartmentInput('');
-//     }
-//   };
-//   const deleteDepartment = (d) => {
-//     setDepartments(departments.filter(dep => dep !== d));
-//     if (newUserForm.department === d)
-//       setNewUserForm(prev => ({ ...prev, department: departments[0] || '' }));
-//     if (editForm.department === d)
-//       setEditForm(prev => ({ ...prev, department: departments[0] || '' }));
-//     setDepartmentToDelete('');
-//   };
-
 //   return (
-//     <div className="users-container">
-//       <style jsx global>{`
-//         body { background: #D8F7FA; min-height: 100vh; }
-//       `}</style>
-//       {/* Header */}
-//       <div className="users-header">
-//         <h1 className="users-title">User Management System 🧑‍💼</h1>
-//         <p className="users-subtitle">Manage your team members, roles, and administrative settings.</p>
-//         {error && <p className="error-message">{error}</p>}
-//       </div>
-//       <div className="users-grid">
-//         {/* ---- FORM SECTION ---- */}
-//         <div className="users-form-card glassmorphism" aria-labelledby="users-form-title">
-//           <div className="card-header">
-//             <h2 id="users-form-title" className="card-title">
-//               <FiUserPlus className="icon-spacing" /> Add New User
-//             </h2>
-//           </div>
-//           <div className="form-grid-expanded">
-//             {/* Standard fields */}
-//             <div className="input-group">
-//               <label className="input-label">Full Name *</label>
-//               <input className="modern-input" name="firstName"
-//                 value={newUserForm.firstName}
-//                 onChange={handleNewUserChange}
-//                 placeholder="Full Name"
-//               />
-//             </div>
-
-//             <div className="input-group">
-//               <label className="input-label">Email Address *</label>
-//               <input className="modern-input" name="email"
-//                 value={newUserForm.email}
-//                 onChange={handleNewUserChange}
-//                 placeholder="Email Address"
-//                 type="email"
-//               />
-//             </div>
-//             <div className="input-group">
-//               <label className="input-label">Mobile Number</label>
-//               <input className="modern-input" name="mobileNumber"
-//                 value={newUserForm.mobileNumber}
-//                 onChange={handleNewUserChange}
-//                 placeholder="Mobile Number"
-//                 type="tel"
-//               />
-//             </div>
-//             {/* Role dropdown with add/delete buttons */}
-//             <div className="input-group" style={{ position: 'relative' }}>
-//               <label className="input-label">Role
-//                 <FiPlus style={{ cursor: 'pointer', marginLeft: 8, color: '#667eea' }}
-//                   onClick={openRoleModal} title="Edit roles" />
-//               </label>
-//               <select className="modern-select" name="role"
-//                 value={newUserForm.role}
-//                 onChange={handleNewUserChange}>
-//                 {roles.map(r => (
-//                   <option key={r}>{r}</option>
-//                 ))}
-//               </select>
-//             </div>
-//             {/* Department dropdown with add/delete buttons */}
-//             <div className="input-group" style={{ position: 'relative' }}>
-//               <label className="input-label">Department
-//                 <FiPlus style={{ cursor: 'pointer', marginLeft: 8, color: '#667eea' }}
-//                   onClick={openDepartmentModal} title="Edit departments" />
-//               </label>
-//               <select className="modern-select" name="department"
-//                 value={newUserForm.department}
-//                 onChange={handleNewUserChange}>
-//                 {departments.map(d => (
-//                   <option key={d}>{d}</option>
-//                 ))}
-//               </select>
-//             </div>
-
-
-//             <div className="input-group checkbox-group">
-//               <label className="input-label">User Status</label>
-//               <label className="checkbox-label">
-//                 <input
-//                   type="checkbox"
-//                   name="active"
-//                   checked={newUserForm.active}
-//                   onChange={handleNewUserChange}
-//                 />
-//                 <span className="checkbox-text">{newUserForm.active ? 'Active' : 'Inactive'}</span>
-//               </label>
-//             </div>
-//             <div className="input-group checkbox-group">
-//               <label className="input-label">Password Reset</label>
-//               <label className="checkbox-label">
-//                 <input
-//                   type="checkbox"
-//                   name="passwordResetNeeded"
-//                   checked={newUserForm.passwordResetNeeded}
-//                   onChange={handleNewUserChange}
-//                 />
-//                 <span className="checkbox-text">Reset on next login</span>
-//               </label>
-//             </div>
-//           </div>
-//           <button className="create-btn" onClick={create}>
-//             <FiUserPlus className="btn-icon" />
-//             Create User
-//           </button>
+//     <div
+//       style={{
+//         minHeight: '100vh',
+//         background: '#e5f8fc',
+//         display: 'flex',
+//         alignItems: 'center',
+//         justifyContent: 'center'
+//       }}
+//     >
+//       <div style={{
+//         maxWidth: '880px',
+//         width: '98%',
+//         margin: 'auto',
+//         padding: '32px',
+//         borderRadius: '14px',
+//         background: '#fff',
+//         boxShadow: '0 4px 25px rgba(0,0,0,0.07)',
+//         display: 'flex',
+//         flexDirection: 'column',
+//         alignItems: 'center'
+//       }}>
+//         {/* Header */}
+//         <div style={{ textAlign: 'center', marginBottom: 32 }}>
+//           <h1 style={{ fontSize: '2.2rem', fontWeight: 700, marginBottom: 8 }}>
+//             User Management System <span role="img" aria-label="manager">🧑‍💼</span>
+//           </h1>
+//           <p style={{ fontSize: '1.02rem', color: '#566', opacity: 0.85 }}>
+//             Manage your team members, roles, and administrative settings.
+//           </p>
+//           {error && <p style={{
+//             color: '#e53e3e', background: '#fed7d7', padding: '9px 17px',
+//             borderRadius: '9px', marginTop: 17, display: 'inline-block', fontWeight: 500
+//           }}>{error}</p>}
 //         </div>
-//         {/* ---- LIST SECTION ---- */}
-//         <div className="users-list-card glassmorphism" aria-labelledby="users-list-title">
-//           <div className="card-header">
-//             <h2 id="users-list-title" className="card-title">
+//         {/* USERS TABLE */}
+//         <div style={{ width: '100%' }}>
+//           <div style={{ marginBottom: 18, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+//             <h2 style={{
+//               fontWeight: 700,
+//               fontSize: '1.28rem',
+//               marginBottom: 0
+//             }}>
 //               Team Members ({filteredUsers.length})
 //             </h2>
-//             <div className="search-container">
-//               <FiSearch className="search-icon" />
+//           </div>
+//           <div style={{ marginBottom: 20, maxWidth: 330 }}>
+//             <div style={{ position: 'relative' }}>
+//               <FiSearch style={{
+//                 position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#a0aec0'
+//               }} />
 //               <input
 //                 type="text"
-//                 className="search-input"
 //                 placeholder="Search users..."
 //                 value={searchTerm}
-//                 onChange={(e) => setSearchTerm(e.target.value)}
+//                 onChange={e => setSearchTerm(e.target.value)}
+//                 style={{
+//                   padding: '13px 17px 13px 40px',
+//                   border: '2px solid #e2e8f0',
+//                   borderRadius: '10px',
+//                   fontSize: '1rem',
+//                   width: '100%',
+//                   boxSizing: 'border-box'
+//                 }}
 //               />
 //             </div>
 //           </div>
-//           <div className="table-container">
-//             <table className="modern-table" role="table" aria-label="Users table">
+//           <div style={{ borderRadius: '9px', background: '#f8fbfd', boxShadow: '0 2px 6px rgba(0,0,0,.05)' }}>
+//             <table style={{
+//               width: '100%',
+//               borderCollapse: 'collapse',
+//               tableLayout: 'auto',
+//               background: '#f8fbfd'
+//             }}>
 //               <thead>
 //                 <tr>
-//                   <th>Name</th>
-//                   <th>Email</th>
-//                   <th>Department</th>
-//                   <th>Role</th>
-//                   <th>Active</th>
-//                   <th>Actions</th>
+//                   <th style={{ padding: '12px 8px', textAlign: 'left', fontWeight: 600, color: '#455', borderBottom: '2px solid #e2e8f0' }}>Name</th>
+//                   <th style={{ padding: '12px 8px', textAlign: 'left', fontWeight: 600, color: '#455', borderBottom: '2px solid #e2e8f0' }}>Email</th>
+//                   <th style={{ padding: '12px 8px', textAlign: 'left', fontWeight: 600, color: '#455', borderBottom: '2px solid #e2e8f0' }}>Department</th>
+//                   <th style={{ padding: '12px 8px', textAlign: 'left', fontWeight: 600, color: '#455', borderBottom: '2px solid #e2e8f0' }}>Role</th>
+//                   <th style={{ padding: '12px 8px', textAlign: 'left', fontWeight: 600, color: '#455', borderBottom: '2px solid #e2e8f0' }}>Active</th>
+//                   <th style={{ padding: '12px 8px', textAlign: 'left', fontWeight: 600, color: '#455', borderBottom: '2px solid #e2e8f0' }}>Actions</th>
 //                 </tr>
 //               </thead>
 //               <tbody>
 //                 {filteredUsers.map(u => (
-//                   <tr key={u.id} className={editingId === u.id ? 'editing-row' : ''}>
-//                     {editingId === u.id ? (
-//                       <>
-//                         <td>
-//                           <input className="edit-input" name="firstName"
-//                             value={editForm.firstName || ''}
-//                             onChange={handleEditChange}
-//                             placeholder="First Name"
-//                           />
-
-//                         </td>
-//                         <td>
-//                           <input className="edit-input" name="email"
-//                             value={editForm.email || ''}
-//                             onChange={handleEditChange}
-//                           />
-//                         </td>
-//                         <td>
-//                           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-//                             <select className="edit-select"
-//                               name="department"
-//                               value={editForm.department || defaultNewUser.department}
-//                               onChange={handleEditChange}>
-//                               {departments.map(d => (
-//                                 <option key={d}>{d}</option>
-//                               ))}
-//                             </select>
-//                             <FiPlus style={{ cursor: 'pointer', color: '#667eea' }}
-//                               onClick={openDepartmentModal} title="Edit departments" />
-//                           </div>
-//                         </td>
-//                         <td>
-//                           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-//                             <select className="edit-select"
-//                               name="role"
-//                               value={editForm.role || defaultNewUser.role}
-//                               onChange={handleEditChange}>
-//                               {roles.map(r => (
-//                                 <option key={r}>{r}</option>
-//                               ))}
-//                             </select>
-//                             <FiPlus style={{ cursor: 'pointer', color: '#667eea' }}
-//                               onClick={openRoleModal} title="Edit roles" />
-//                           </div>
-//                         </td>
-//                         <td>
-//                           <input type="checkbox"
-//                             name="active"
-//                             checked={editForm.active || false}
-//                             onChange={handleEditChange}
-//                           />
-//                         </td>
-//                         <td>
-//                           <div className="action-buttons">
-//                             <button onClick={() => saveEdit(u.id)} className="btn-success" title="Save">
-//                               <FiCheck />
-//                             </button>
-//                             <button onClick={cancelEdit} className="btn-cancel" title="Cancel">
-//                               <FiX />
-//                             </button>
-//                           </div>
-//                         </td>
-//                       </>
-//                     ) : (
-//                       <>
-//                         <td>
-//                           <div className="user-info">
-//                             <div className="avatar">{u.firstName ? u.firstName.charAt(0) : (u.name ? u.name.charAt(0) : 'U')}</div>
-//                             <span>{u.firstName || u.name} {u.lastName}</span>
-//                             <div className="file-indicator" title={u.profileFile ? `File: ${u.profileFile.name}` : 'No file'}>
-//                               {u.profileFile && '📁'}
-//                             </div>
-//                           </div>
-//                         </td>
-//                         <td>{u.email}</td>
-//                         <td>
-//                           <span className={`role-badge ${getRoleColor(u.department || 'engineering')}`}>
-//                             {u.department}
-//                           </span>
-//                         </td>
-//                         <td>
-//                           <span className={`role-badge ${getRoleColor(u.role || 'developer')}`}>
-//                             {u.role}
-//                           </span>
-//                         </td>
-//                         <td>
-//                           <span className={`status-dot ${u.active ? 'status-active' : 'status-inactive'}`}></span>
-//                         </td>
-//                         <td>
-//                           <div className="action-buttons">
-//                             <button onClick={() => startEdit(u)} className="btn-edit" title="Edit">
-//                               <FiEdit2 />
-//                             </button>
-//                             <button onClick={() => remove(u.id)} className="btn-delete" title="Delete">
-//                               <FiTrash2 />
-//                             </button>
-//                           </div>
-//                         </td>
-//                       </>
-//                     )}
+//                   <tr key={u.id}>
+//                     <td>
+//                       <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
+//                         <div style={{
+//                           width: '32px',
+//                           height: '32px',
+//                           borderRadius: '50%',
+//                           background: '#4e54c8',
+//                           display: 'flex',
+//                           alignItems: 'center',
+//                           justifyContent: 'center',
+//                           color: '#fff',
+//                           fontWeight: 600,
+//                           fontSize: '1.03rem'
+//                         }}>{u.firstName ? u.firstName.charAt(0) : (u.name ? u.name.charAt(0) : 'U')}</div>
+//                         <span style={{ fontWeight: 500 }}>{u.firstName || u.name} {u.lastName}</span>
+//                       </div>
+//                     </td>
+//                     <td style={{ fontWeight: 500 }}>{u.email}</td>
+//                     <td>
+//                       <span style={{
+//                         padding: '5px 12px',
+//                         borderRadius: '20px',
+//                         fontSize: '0.94rem',
+//                         fontWeight: 500,
+//                         background: u.department === 'HR'
+//                           ? '#fff0f5'
+//                           : u.department === 'Engineering'
+//                             ? '#c6f6d5'
+//                             : u.department === 'Sales'
+//                               ? '#bee3f8'
+//                               : '#f7fafc',
+//                         color: u.department === 'HR'
+//                           ? '#d53f8c'
+//                           : u.department === 'Engineering'
+//                             ? '#276749'
+//                             : u.department === 'Sales'
+//                               ? '#2c5282'
+//                               : '#4a5568',
+//                         whiteSpace: 'nowrap'
+//                       }}>
+//                         {u.department}
+//                       </span>
+//                     </td>
+//                     <td>
+//                       <span style={{
+//                         padding: '5px 12px',
+//                         borderRadius: '20px',
+//                         fontSize: '0.94rem',
+//                         fontWeight: 500,
+//                         background: u.role === 'Admin'
+//                           ? '#fed7d7'
+//                           : u.role === 'Manager'
+//                             ? '#feebc8'
+//                             : u.role === 'Developer'
+//                               ? '#c6f6d5'
+//                               : '#f7fafc',
+//                         color: u.role === 'Admin'
+//                           ? '#c53030'
+//                           : u.role === 'Manager'
+//                             ? '#d69e2e'
+//                             : u.role === 'Developer'
+//                               ? '#276749'
+//                               : '#4a5568',
+//                         whiteSpace: 'nowrap'
+//                       }}>
+//                         {u.role}
+//                       </span>
+//                     </td>
+//                     <td>
+//                       <span style={{
+//                         height: '10px', width: '10px', borderRadius: '50%',
+//                         display: 'inline-block',
+//                         marginRight: '5px',
+//                         backgroundColor: u.active ? '#48bb78' : '#e53e3e'
+//                       }}></span>
+//                     </td>
+//                     <td>
+//                       <div style={{ display: 'flex', gap: '8px' }}>
+//                         {/* Edit icon shown but with no action */}
+//                         <button
+//                           style={{ padding: '8px', border: 'none', borderRadius: '8px', background: '#e6fffa', color: '#234e52', cursor: 'default' }}
+//                           title="Edit (disabled)"
+//                           onClick={e => e.preventDefault()}
+//                         >
+//                           <FiEdit2 />
+//                         </button>
+//                         <button onClick={() => remove(u.id)} style={{ padding: '8px', border: 'none', borderRadius: '8px', background: '#fed7d7', color: '#c53030', cursor: 'pointer' }} title="Delete">
+//                           <FiTrash2 />
+//                         </button>
+//                       </div>
+//                     </td>
 //                   </tr>
 //                 ))}
 //               </tbody>
 //             </table>
 //             {filteredUsers.length === 0 && (
-//               <div className="empty-state">
+//               <div style={{ textAlign: 'center', padding: '40px', color: '#a0aec0', fontStyle: 'italic' }}>
 //                 <p>No users found{searchTerm && ` matching "${searchTerm}"`}</p>
 //               </div>
 //             )}
 //           </div>
 //         </div>
+//         {/* MODALS */}
+//         {showRoleModal && (
+//           <div style={{
+//             position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+//             background: 'rgba(0,0,0,.15)', zIndex: 1100, display: 'flex',
+//             justifyContent: 'center', alignItems: 'center'
+//           }}>
+//             <div style={{
+//               background: '#fff', borderRadius: '12px', padding: '30px 35px',
+//               boxShadow: '0 8px 32px rgba(0,0,0,.15)', minWidth: '350px', maxWidth: '95vw',
+//               fontSize: '1.03rem', color: '#2d3748'
+//             }}>
+//               <h3 style={{ marginTop: 0, fontSize: '1.18em', marginBottom: '0.9em' }}>Edit Roles</h3>
+//               <div style={{ marginBottom: 12 }}>
+//                 <input type="text"
+//                   placeholder="Add new role"
+//                   style={{ padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '10px', marginBottom: 6, fontSize: '1rem', width: '100%' }}
+//                   value={roleInput}
+//                   onChange={e => setRoleInput(e.target.value)}
+//                   onKeyDown={e => e.key === 'Enter' && addRole()}
+//                 />
+//                 <button onClick={addRole} style={{
+//                   marginTop: 8, fontSize: '1rem', padding: '14px', background: '#4e54c8', color: 'white',
+//                   border: 'none', borderRadius: '10px', fontWeight: 600, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center'
+//                 }}>Add</button>
+//               </div>
+//               <div>
+//                 {roles.map(r => (
+//                   <div key={r} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+//                     <span>{r}</span>
+//                     <FiMinus style={{ cursor: 'pointer', color: '#e53e3e' }}
+//                       title="Delete role"
+//                       onClick={() => setRoleToDelete(r)}
+//                     />
+//                     {roleToDelete === r && (
+//                       <span style={{ marginLeft: 6 }}>
+//                         Delete?
+//                         <button style={{ padding: '8px', border: 'none', borderRadius: '8px', background: '#fed7d7', color: '#c53030', fontSize: '0.9rem', marginLeft: 3 }} onClick={() => deleteRole(r)}>Yes</button>
+//                         <button style={{ padding: '8px', border: 'none', borderRadius: '8px', background: '#fed7d7', color: '#c53030', fontSize: '0.9rem', marginLeft: 3 }} onClick={() => setRoleToDelete('')}>No</button>
+//                       </span>
+//                     )}
+//                   </div>
+//                 ))}
+//               </div>
+//               <button style={{ marginTop: 16, padding: '8px', border: 'none', borderRadius: '8px', background: '#fed7d7', color: '#c53030' }} onClick={closeRoleModal}>Close</button>
+//             </div>
+//           </div>
+//         )}
+//         {showDepartmentModal && (
+//           <div style={{
+//             position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+//             background: 'rgba(0,0,0,.15)', zIndex: 1100, display: 'flex',
+//             justifyContent: 'center', alignItems: 'center'
+//           }}>
+//             <div style={{
+//               background: '#fff', borderRadius: '12px', padding: '30px 35px',
+//               boxShadow: '0 8px 32px rgba(0,0,0,.15)', minWidth: '350px', maxWidth: '95vw',
+//               fontSize: '1.03rem', color: '#2d3748'
+//             }}>
+//               <h3 style={{ marginTop: 0, fontSize: '1.18em', marginBottom: '0.9em' }}>Edit Departments</h3>
+//               <div style={{ marginBottom: 12 }}>
+//                 <input type="text"
+//                   placeholder="Add new department"
+//                   style={{ padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '10px', marginBottom: 6, fontSize: '1rem', width: '100%' }}
+//                   value={departmentInput}
+//                   onChange={e => setDepartmentInput(e.target.value)}
+//                   onKeyDown={e => e.key === 'Enter' && addDepartment()}
+//                 />
+//                 <button onClick={addDepartment} style={{
+//                   marginTop: 8, fontSize: '1rem', padding: '14px', background: '#4e54c8', color: 'white',
+//                   border: 'none', borderRadius: '10px', fontWeight: 600, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center'
+//                 }}>Add</button>
+//               </div>
+//               <div>
+//                 {departments.map(d => (
+//                   <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+//                     <span>{d}</span>
+//                     <FiMinus style={{ cursor: 'pointer', color: '#e53e3e' }}
+//                       title="Delete department"
+//                       onClick={() => setDepartmentToDelete(d)}
+//                     />
+//                     {departmentToDelete === d && (
+//                       <span style={{ marginLeft: 6 }}>
+//                         Delete?
+//                         <button style={{ padding: '8px', border: 'none', borderRadius: '8px', background: '#fed7d7', color: '#c53030', fontSize: '0.9rem', marginLeft: 3 }} onClick={() => deleteDepartment(d)}>Yes</button>
+//                         <button style={{ padding: '8px', border: 'none', borderRadius: '8px', background: '#fed7d7', color: '#c53030', fontSize: '0.9rem', marginLeft: 3 }} onClick={() => setDepartmentToDelete('')}>No</button>
+//                       </span>
+//                     )}
+//                   </div>
+//                 ))}
+//               </div>
+//               <button style={{ marginTop: 16, padding: '8px', border: 'none', borderRadius: '8px', background: '#fed7d7', color: '#c53030' }} onClick={closeDepartmentModal}>Close</button>
+//             </div>
+//           </div>
+//         )}
 //       </div>
-//       {/* ------ MODALS ------ */}
-//       {showRoleModal && (
-//         <div className="modal-overlay">
-//           <div className="modal-content">
-//             <h3>Edit Roles</h3>
-//             <div style={{ marginBottom: 12 }}>
-//               <input type="text"
-//                 placeholder="Add new role"
-//                 className="modern-input"
-//                 value={roleInput}
-//                 onChange={e => setRoleInput(e.target.value)}
-//                 onKeyDown={e => e.key === 'Enter' && addRole()}
-//               />
-//               <button onClick={addRole} className="create-btn" style={{ marginTop: 8, fontSize: '1rem' }}>Add</button>
-//             </div>
-//             <div>
-//               {roles.map(r => (
-//                 <div key={r} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-//                   <span>{r}</span>
-//                   <FiMinus style={{ cursor: 'pointer', color: '#e53e3e' }}
-//                     title="Delete role"
-//                     onClick={() => setRoleToDelete(r)}
-//                   />
-//                   {roleToDelete === r && (
-//                     <span style={{ marginLeft: 6 }}>
-//                       Delete?
-//                       <button className="btn-delete" onClick={() => deleteRole(r)} style={{ marginLeft: 3, fontSize: '0.9rem' }}>Yes</button>
-//                       <button className="btn-cancel" style={{ marginLeft: 3, fontSize: '0.9rem' }} onClick={() => setRoleToDelete('')}>No</button>
-//                     </span>
-//                   )}
-//                 </div>
-//               ))}
-//             </div>
-//             <button className="btn-cancel" style={{ marginTop: 16 }} onClick={closeRoleModal}>Close</button>
-//           </div>
-//         </div>
-//       )}
-//       {showDepartmentModal && (
-//         <div className="modal-overlay">
-//           <div className="modal-content">
-//             <h3>Edit Departments</h3>
-//             <div style={{ marginBottom: 12 }}>
-//               <input type="text"
-//                 placeholder="Add new department"
-//                 className="modern-input"
-//                 value={departmentInput}
-//                 onChange={e => setDepartmentInput(e.target.value)}
-//                 onKeyDown={e => e.key === 'Enter' && addDepartment()}
-//               />
-//               <button onClick={addDepartment} className="create-btn" style={{ marginTop: 8, fontSize: '1rem' }}>Add</button>
-//             </div>
-//             <div>
-//               {departments.map(d => (
-//                 <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-//                   <span>{d}</span>
-//                   <FiMinus
-//                     style={{ cursor: 'pointer', color: '#e53e3e' }}
-//                     title="Delete department"
-//                     onClick={() => setDepartmentToDelete(d)}
-//                   />
-//                   {departmentToDelete === d && (
-//                     <span style={{ marginLeft: 6 }}>
-//                       Delete?
-//                       <button className="btn-delete" onClick={() => deleteDepartment(d)} style={{ marginLeft: 3, fontSize: '0.9rem' }}>Yes</button>
-//                       <button className="btn-cancel" style={{ marginLeft: 3, fontSize: '0.9rem' }} onClick={() => setDepartmentToDelete('')}>No</button>
-//                     </span>
-//                   )}
-//                 </div>
-//               ))}
-//             </div>
-//             <button className="btn-cancel" style={{ marginTop: 16 }} onClick={closeDepartmentModal}>Close</button>
-//           </div>
-//         </div>
-//       )}
-//       {/* --- Modal Styles --- */}
-//       <style jsx>{`
-//         .modal-overlay {
-//           position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-//           background: rgba(0,0,0,.15);
-//           z-index: 1100;
-//           display: flex;
-//           justify-content: center;
-//           align-items: center;
-//         }
-//         .modal-content {
-//           background: #fff;
-//           border-radius: 12px;
-//           padding: 30px 35px;
-//           box-shadow: 0 8px 32px rgba(0,0,0,.15);
-//           min-width: 350px;
-//           max-width: 95vw;
-//           font-size: 1.03rem;
-//           color: #2d3748;
-//         }
-//         .modal-content h3 { margin-top:0; font-size:1.18em; margin-bottom:0.9em; }
-//         .modal-content input { margin-bottom:6px; }
-
-       
-//         .users-container {
-//           min-height: 100vh;
-//           background: #D8F7FA;
-//           padding: 20px;
-//         }
-//         /* ... (rest of your unchanged styles remain here) ... */
-//         .users-header {
-//           text-align: center;
-//           margin-bottom: 40px;
-//           color: #2d3748;
-//         }
-//         .users-title {
-//           font-size: 2.5rem;
-//           font-weight: 700;
-//           margin-bottom: 8px;
-//         }
-//         .users-subtitle {
-//           font-size: 1.1rem;
-//           opacity: 0.8;
-//           color: #4a5568;
-//         }
-//         .error-message {
-//             color: #e53e3e;
-//             background: #fed7d7;
-//             padding: 8px 15px;
-//             border-radius: 8px;
-//             margin-top: 15px;
-//             display: inline-block;
-//             font-weight: 500;
-//         }
-//         .users-grid {
-//           display: grid;
-//           grid-template-columns: 1fr;
-//           gap: 30px;
-//           max-width: 1400px;
-//           margin: 0 auto;
-//         }
-//         @media (min-width: 1024px) {
-//           .users-grid {
-//             grid-template-columns: 450px 1fr;
-//           }
-//         }
-//         .glassmorphism {
-//           background: rgba(255, 255, 255, 0.95);
-
-//           backdrop-filter: blur(10px);
-//           border-radius: 20px;
-//           border: 1px solid rgba(255, 255, 255, 0.2);
-//           box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-//         }
-//         .users-form-card,
-//         .users-list-card {
-//           padding: 30px;
-//         }
-//         .card-header {
-//           display: flex;
-//           justify-content: space-between;
-//           align-items: center;
-//           margin-bottom: 30px;
-//           flex-wrap: wrap;
-//           gap: 15px;
-//         }
-//         .card-title {
-//           font-size: 1.5rem;
-//           font-weight: 600;
-//           color: #2d3748;
-//           display: flex;
-//           align-items: center;
-//         }
-//         .icon-spacing {
-//           margin-right: 10px;
-//         }
-//         .form-grid-expanded {
-//           display: grid;
-//           grid-template-columns: 1fr 1fr;
-//           gap: 20px;
-//           margin-bottom: 30px;
-//         }
-//         .input-group {
-//           display: flex;
-//           flex-direction: column;
-//         }
-//         .input-label {
-//           font-weight: 500;
-//           margin-bottom: 8px;
-//           color: #4a5568;
-//         }
-//         .checkbox-group {
-//             grid-column: span 1;
-//         }
-//         .checkbox-label {
-//             display: flex;
-//             align-items: center;
-//             font-weight: 400;
-//             color: #4a5568;
-//             cursor: pointer;
-//             padding: 10px;
-//             border-radius: 8px;
-//         }
-//         .checkbox-label input[type="checkbox"] {
-//             margin-right: 10px;
-//             width: 18px;
-//             height: 18px;
-//             accent-color: #667eea;
-//         }
-//         .file-group input[type="file"] {
-//           display: none;
-//         }
-//         .file-upload-btn {
-//           padding: 12px 16px;
-//           border: 2px solid #667eea;
-//           border-radius: 10px;
-//           font-size: 1rem;
-//           font-weight: 500;
-//           color: #667eea;
-//           background: #ebf4ff;
-//           cursor: pointer;
-//           transition: background-color 0.2s;
-//           display: flex;
-//           align-items: center;
-//           justify-content: flex-start;
-//         }
-//         .file-upload-btn:hover {
-//           background: #d4e3ff;
-//         }
-//         .file-upload-btn .btn-icon {
-//           margin-right: 8px;
-//           font-size: 1.2rem;
-//         }
-//         .modern-input,
-//         .modern-select {
-//           padding: 12px 16px;
-//           border: 2px solid #e2e8f0;
-//           border-radius: 10px;
-//           font-size: 1rem;
-//           transition: all 0.3s ease;
-//           // background: #D8F7FA;
-//           width: 100%;
-//           box-sizing: border-box;
-//         }
-//         .modern-input:focus,
-//         .modern-select:focus {
-//           outline: none;
-//           border-color: #667eea;
-//           box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-//         }
-//         .create-btn {
-//           grid-column: 1 / -1;
-//           width: 100%;
-//           padding: 14px;
-//           background: #4e54c8;
-//           color: white;
-//           border: none;
-//           border-radius: 10px;
-//           font-size: 1rem;
-//           font-weight: 600;
-//           cursor: pointer;
-//           transition: transform 0.2s ease;
-//           display: flex;
-//           align-items: center;
-//           justify-content: center;
-//         }
-//         .create-btn:hover {
-//           transform: translateY(-2px);
-//           box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-//         }
-//         .btn-icon {
-//           margin-right: 8px;
-//         }
-//         .search-container {
-//           position: relative;
-//           min-width: 250px;
-//         }
-//         .search-input {
-//           padding: 12px 16px 12px 40px;
-//           border: 2px solid #e2e8f0;
-//           border-radius: 10px;
-//           font-size: 1rem;
-//           width: 100%;
-//           transition: all 0.3s ease;
-//         }
-//         .search-input:focus {
-//           outline: none;
-//           border-color: #667eea;
-//           box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-//         }
-//         .search-icon {
-//           position: absolute;
-//           left: 12px;
-//           top: 50%;
-//           transform: translateY(-50%);
-//           color: #a0aec0;
-//         }
-//         .table-container {
-//           border-radius: 10px;
-//           /* Removed overflow-x to prevent horizontal scroll */
-//         }
-//         .modern-table {
-//           width: 100%;
-//           border-collapse: collapse;
-//           table-layout: auto; /* Changed from fixed or default to auto */
-//           /* Removed min-width */
-//         }
-//         .modern-table th {
-//           background: #f7fafc;
-//           padding: 12px 8px; /* Slightly reduce padding for smaller widths */
-//           text-align: left;
-//           font-weight: 600;
-//           color: #4a5568;
-//           border-bottom: 2px solid #e2e8f0;
-//           word-wrap: break-word;
-//         }
-//         .modern-table td {
-//           padding: 12px 8px; /* Adjust padding */
-//           border-bottom: 1px solid #e2e8f0;
-//           vertical-align: middle;
-//           word-wrap: break-word;
-//           white-space: normal;
-//         }
-//         .modern-table tr:hover {
-//           background: #D8F7FA;
-//         }
-//         .editing-row {
-//           background: #fff9e6 !important;
-//         }
-//         .user-info {
-//           display: flex;
-//           align-items: center;
-//           gap: 12px;
-//           flex-wrap: wrap;
-//           white-space: normal;
-//         }
-//         .file-indicator {
-//             font-size: 1.1em;
-//             cursor: help;
-//           white-space: nowrap;
-//         }
-//         .avatar {
-//           width: 40px;
-//           height: 40px;
-//           border-radius: 50%;
-//           background:#4e54c8;
-//           display: flex;
-//           align-items: center;
-//           justify-content: center;
-//           color: white;
-//           font-weight: 600;
-//           font-size: 1.1rem;
-//           flex-shrink: 0;
-//         }
-//         .status-dot {
-//             height: 10px;
-//             width: 10px;
-//             border-radius: 50%;
-//             display: inline-block;
-//             margin-right: 5px;
-//         }
-//         .status-active {
-//             background-color: #48bb78;
-//         }
-//         .status-inactive {
-//             background-color: #e53e3e;
-//         }
-//         .role-badge {
-//           padding: 6px 12px;
-//           border-radius: 20px;
-//           font-size: 0.85rem;
-//           font-weight: 500;
-//           white-space: nowrap;
-//         }
-//         .role-admin {
-//           background: #fed7d7;
-//           color: #c53030;
-//         }
-//         .role-manager {
-//           background: #feebc8;
-//           color: #d69e2e;
-//         }
-//         .role-developer, .role-engineering {
-//           background: #c6f6d5;
-//           color: #276749;
-//         }
-//         .role-reporter {
-//           background: #e9d8fd;
-//           color: #6b46c1;
-//         }
-//         .role-sales {
-//             background: #bee3f8;
-//             color: #2c5282;
-//         }
-//         .role-hr {
-//             background: #fff0f5;
-//             color: #d53f8c;
-//         }
-//         .role-marketing {
-//             background: #faf089;
-//             color: #744210;
-//         }
-//         .action-buttons {
-//           display: flex;
-//           gap: 8px;
-//           flex-wrap: wrap;
-//         }
-//         .btn-edit,
-//         .btn-delete,
-//         .btn-success,
-//         .btn-cancel {
-//           padding: 8px;
-//           border: none;
-//           border-radius: 8px;
-//           cursor: pointer;
-//           transition: all 0.2s ease;
-//           display: flex;
-//           align-items: center;
-//           justify-content: center;
-//         }
-//         .btn-edit {
-//           background: #e6fffa;
-//           color: #234e52;
-//         }
-//         .btn-edit:hover {
-//           background: #b2f5ea;
-//         }
-//         .btn-delete {
-//           background: #fed7d7;
-//           color: #c53030;
-//         }
-//         .btn-delete:hover {
-//           background: #feb2b2;
-//         }
-//         .btn-success {
-//           background: #c6f6d5;
-//           color: #276749;
-//         }
-//         .btn-success:hover {
-//           background: #9ae6b4;
-//         }
-//         .btn-cancel {
-//           background: #fed7d7;
-//           color: #c53030;
-//         }
-//         .btn-cancel:hover {
-//           background: #feb2b2;
-//         }
-//         .edit-input,
-//         .edit-select {
-//           padding: 8px 12px;
-//           border: 2px solid #e2e8f0;
-//           border-radius: 6px;
-//           width: 100%;
-//           font-size: 0.9rem;
-//           box-sizing: border-box;
-//         }
-//         .edit-input:focus,
-//         .edit-select:focus {
-//           outline: none;
-//           border-color: #667eea;
-//         }
-//         .empty-state {
-//           text-align: center;
-//           padding: 40px;
-//           color: #a0aec0;
-//           font-style: italic;
-//         }
-//         @media (max-width: 1024px) {
-//           .form-grid-expanded {
-//             grid-template-columns: 1fr;
-//           }
-//           .users-grid {
-//             grid-template-columns: 1fr;
-//           }
-//         }
-//         @media (max-width: 768px) {
-//           .users-container {
-//             padding: 10px;
-//           }
-//           .users-title {
-//             font-size: 2rem;
-//           }
-//           .users-form-card,
-//           .users-list-card {
-//             padding: 20px;
-//           }
-//           .card-header {
-//             flex-direction: column;
-//             align-items: stretch;
-//           }
-//           .search-container {
-//             min-width: auto;
-//           }
-//           .modern-table {
-//             font-size: 0.85rem;
-//           }
-//           .modern-table th,
-//           .modern-table td {
-//             padding: 8px 6px;
-//           }
-//           .action-buttons {
-//             flex-direction: row;
-//           }
-//           .user-info {
-//             gap: 6px;
-//           }
-//         }
-//         @media (max-width: 480px) {
-//           .users-title {
-//             font-size: 1.75rem;
-//           }
-//           .card-title {
-//             font-size: 1.25rem;
-//           }
-//           .user-info {
-//             flex-direction: column;
-//             text-align: center;
-//             align-items: flex-start;
-//           }
-//           .avatar {
-//             width: 32px;
-//             height: 32px;
-//             font-size: 1rem;
-//           }
-//         }
-      
-//       `}</style>
 //     </div>
 //   );
 // }
@@ -1023,1026 +401,776 @@
 
 
 
-// update the 21/10
+// update 
 
+// import React, { useEffect, useState } from "react";
+// import { v4 as uuidv4 } from "uuid";
 
-import React, { useEffect, useState } from 'react';
-import { listUsers, addUser, updateUser, deleteUser } from '../../services/mockApi';
-import { v4 as uuidv4 } from 'uuid';
-import {
-  FiUserPlus, FiEdit2, FiTrash2, FiCheck, FiX, FiSearch,
-  FiPlus, FiMinus
-} from 'react-icons/fi';
+// import {
+//   FiUserPlus,
+//   FiEdit2,
+//   FiTrash2,
+//   FiCheck,
+//   FiX,
+//   FiSearch,
+//   FiPlus,
+//   FiMinus,
+// } from "react-icons/fi";
 
-const ROLES_KEY = 'user-management-roles';
-const DEPARTMENTS_KEY = 'user-management-departments';
+// /* ----------------------------- CONSTANTS ----------------------------- */
 
-const defaultRoles = [
-  'Admin', 'Manager', 'Developer', 'Reporter',
-  'Senior Associate Developer', 'Associate Developer', 'HR', 'Administrator'
-];
-const defaultDepartments = [
-  'Engineering', 'Sales', 'HR', 'Marketing',
-  'Frontend', 'Backend', 'Middleware', 'AIML',
-  'DevOps', 'Testing', 'Flowtrack', 'Network', 'Administrator'
-];
+// const USERS_KEY = "user-management-users";
+// const ROLES_KEY = "user-management-roles";
+// const DEPARTMENTS_KEY = "user-management-departments";
 
-function getStored(key, fallback) {
-  const saved = localStorage.getItem(key);
-  try {
-    return saved ? JSON.parse(saved) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function setStored(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
+// // Default roles & departments
+// const defaultRoles = [
+//   "Associate Developer",
+//   "Senior Developer",
+//   "HR",
+//   "Administration",
+// ];
 
-export default function Users() {
-  const defaultNewUser = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    role: 'Developer',
-    department: 'Engineering',
-    active: true,
-    language: 'English',
-    mobileNumber: '',
-    passwordResetNeeded: false,
-    profileFile: null,
-  };
+// const defaultDepartments = [
+//   "Front End",
+//   "Back End",
+//   "Middle Ware",
+//   "AI/ML",
+//   "Flow Track",
+//   "DevOps",
+//   "Networking",
+//   "Testing",
+//   "HR",
+//   "Marketing",
+// ];
 
-  const [users, setUsers] = useState([]);
-  const [newUserForm, setNewUserForm] = useState(defaultNewUser);
-  const [editingId, setEditingId] = useState(null);
-  const [editForm, setEditForm] = useState({});
-  const [searchTerm, setSearchTerm] = useState('');
-  const [error, setError] = useState(null);
+// /* ----------------------------- UTILS ----------------------------- */
 
-  // Roles & Departments state
-  const [roles, setRoles] = useState(() => getStored(ROLES_KEY, defaultRoles));
-  const [departments, setDepartments] = useState(() => getStored(DEPARTMENTS_KEY, defaultDepartments));
+// function getStored(key, fallback) {
+//   const saved = localStorage.getItem(key);
+//   try {
+//     return saved ? JSON.parse(saved) : fallback;
+//   } catch {
+//     return fallback;
+//   }
+// }
 
-  // Modal state
-  const [showRoleModal, setShowRoleModal] = useState(false);
-  const [showDepartmentModal, setShowDepartmentModal] = useState(false);
-  const [roleInput, setRoleInput] = useState('');
-  const [departmentInput, setDepartmentInput] = useState('');
-  const [roleToDelete, setRoleToDelete] = useState('');
-  const [departmentToDelete, setDepartmentToDelete] = useState('');
+// function setStored(key, value) {
+//   localStorage.setItem(key, JSON.stringify(value));
+// }
 
-  // Load users on mount
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const data = await listUsers();
-        setUsers(data);
-      } catch (err) {
-        console.error('Failed to load users:', err);
-        setError('Failed to load users');
-      }
-    };
-    fetchUsers();
-  }, []);
+// /* =======================================================================
+//    USERS COMPONENT (Frontend-Only)
+// ======================================================================= */
 
-  // Save roles and departments to localStorage if changed
-  useEffect(() => { setStored(ROLES_KEY, roles); }, [roles]);
-  useEffect(() => { setStored(DEPARTMENTS_KEY, departments); }, [departments]);
+// export default function Users() {
+//   /* ----------------------------- STATES ----------------------------- */
 
-  // Handlers
-  const handleNewUserChange = (e) => {
-    const { name, value, type, checked, files } = e.target;
-    setNewUserForm(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : (type === 'file' ? files[0] : value),
-    }));
-  };
+//   const [users, setUsers] = useState(() => getStored(USERS_KEY, []));
+//   const [roles, setRoles] = useState(() => getStored(ROLES_KEY, defaultRoles));
+//   const [departments, setDepartments] = useState(() =>
+//     getStored(DEPARTMENTS_KEY, defaultDepartments)
+//   );
 
-  const handleEditChange = (e) => {
-    const { name, value, type, checked, files } = e.target;
-    setEditForm(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : (type === 'file' ? files[0] : value),
-    }));
-  };
+//   const [searchTerm, setSearchTerm] = useState("");
+//   const [error, setError] = useState(null);
 
-  const create = async () => {
-    if (!newUserForm.firstName.trim() || !newUserForm.lastName.trim() || !newUserForm.email.trim()) {
-      setError('First Name, Last Name, and Email are required.');
-      return;
-    }
-    try {
-      const newUser = {
-        id: uuidv4(),
-        ...newUserForm,
-        name: `${newUserForm.firstName.trim()} ${newUserForm.lastName.trim()}`,
-        profileFile: newUserForm.profileFile
-          ? { name: newUserForm.profileFile.name, size: newUserForm.profileFile.size }
-          : null
-      };
-      await addUser(newUser);
-      const updatedUsers = await listUsers();
-      setUsers(updatedUsers);
-      setNewUserForm(defaultNewUser);
-      setError(null);
-    } catch (err) {
-      console.error('Failed to add user:', err);
-      setError('Failed to add user');
-    }
-  };
+//   // Editing state
+//   const [editingId, setEditingId] = useState(null);
+//   const [editForm, setEditForm] = useState({});
 
-  const startEdit = (u) => {
-    setEditingId(u.id);
-    setEditForm({ ...u });
-    setError(null);
-  };
+//   // Modals
+//   const [showRoleModal, setShowRoleModal] = useState(false);
+//   const [showDepartmentModal, setShowDepartmentModal] = useState(false);
+//   const [roleInput, setRoleInput] = useState("");
+//   const [departmentInput, setDepartmentInput] = useState("");
+//   const [roleToDelete, setRoleToDelete] = useState("");
+//   const [departmentToDelete, setDepartmentToDelete] = useState("");
 
-  const cancelEdit = () => {
-    setEditingId(null);
-    setEditForm({});
-    setError(null);
-  };
+//   /* ----------------------------- EFFECTS ----------------------------- */
 
-  const saveEdit = async (id) => {
-    if (!editForm.firstName.trim() || !editForm.lastName.trim() || !editForm.email.trim()) {
-      setError('First Name, Last Name, and Email cannot be empty.');
-      return;
-    }
-    try {
-      const updatedUser = {
-        ...editForm,
-        name: `${editForm.firstName.trim()} ${editForm.lastName.trim()}`,
-        profileFile: editForm.profileFile && editForm.profileFile.name
-          ? { name: editForm.profileFile.name, size: editForm.profileFile.size }
-          : editForm.profileFile
-      };
-      await updateUser(updatedUser);
-      const updatedUsers = await listUsers();
-      setUsers(updatedUsers);
-      cancelEdit();
-      setError(null);
-    } catch (err) {
-      console.error('Failed to update user:', err);
-      setError('User not found or failed to update');
-    }
-  };
+//   useEffect(() => setStored(USERS_KEY, users), [users]);
+//   useEffect(() => setStored(ROLES_KEY, roles), [roles]);
+//   useEffect(() => setStored(DEPARTMENTS_KEY, departments), [departments]);
 
-  const remove = async (id) => {
-    try {
-      await deleteUser(id);
-      const updatedUsers = await listUsers();
-      setUsers(updatedUsers);
-      setError(null);
-    } catch (err) {
-      console.error('Failed to delete user:', err);
-      setError('User not found or failed to delete');
-    }
-  };
+//   /* ----------------------------- HELPERS ----------------------------- */
 
-  const filteredUsers = users.filter(user => {
-    const searchLower = searchTerm.toLowerCase();
-    return (
-      (user.name && user.name.toLowerCase().includes(searchLower)) ||
-      (user.firstName && user.firstName.toLowerCase().includes(searchLower)) ||
-      (user.lastName && user.lastName.toLowerCase().includes(searchLower)) ||
-      (user.email && user.email.toLowerCase().includes(searchLower)) ||
-      (user.role && user.role.toLowerCase().includes(searchLower)) ||
-      (user.department && user.department.toLowerCase().includes(searchLower))
-    );
-  });
+//   function getRoleColor(roleOrDepartment) {
+//     const colors = {
+//       admin: "role-admin",
+//       manager: "role-manager",
+//       developer: "role-developer",
+//       reporter: "role-reporter",
+//       engineering: "role-developer",
+//       sales: "role-sales",
+//       hr: "role-hr",
+//       marketing: "role-marketing",
+//       "associate developer": "role-developer",
+//       "senior developer": "role-developer",
+//       frontend: "role-developer",
+//       backend: "role-developer",
+//     };
+//     return colors[roleOrDepartment?.toLowerCase()] || "";
+//   }
 
-  const getRoleColor = (roleOrDepartment) => {
-    const colors = {
-      'admin': 'role-admin',
-      'manager': 'role-manager',
-      'developer': 'role-developer',
-      'reporter': 'role-reporter',
-      'engineering': 'role-developer',
-      'sales': 'role-sales',
-      'hr': 'role-hr',
-      'marketing': 'role-marketing',
-      'senior associate developer': 'role-developer',
-      'associate developer': 'role-developer',
-      'frontend': 'role-developer',
-      'backend': 'role-developer',
-      'middleware': 'role-developer',
-      'aiml': 'role-developer',
-      'devops': 'role-developer',
-      'testing': 'role-developer',
-      'flowtrack': 'role-developer',
-      'network': 'role-developer',
-      'administrator': 'role-admin',
-    };
-    return colors[roleOrDepartment.toLowerCase()] || '';
-  };
+//   /* ----------------------------- CRUD FRONTEND-ONLY ----------------------------- */
 
-  // ---- Modal handlers ----
-  // Role modals
-  const openRoleModal = () => { setShowRoleModal(true); setRoleInput(''); setRoleToDelete(''); };
-  const closeRoleModal = () => { setShowRoleModal(false); setRoleInput(''); setRoleToDelete(''); };
+//   const startEdit = (u) => {
+//     setEditingId(u.id);
+//     setEditForm({ ...u });
+//     setError(null);
+//   };
 
-  const addRole = () => {
-    const v = roleInput.trim();
-    if (v && !roles.includes(v)) {
-      setRoles([...roles, v]);
-      setRoleInput('');
-    }
-  };
-  const deleteRole = (r) => {
-    setRoles(roles.filter(role => role !== r));
-    if (newUserForm.role === r) setNewUserForm(prev => ({ ...prev, role: roles[0] || '' }));
-    if (editForm.role === r) setEditForm(prev => ({ ...prev, role: roles[0] || '' }));
-    setRoleToDelete('');
-  };
+//   const cancelEdit = () => {
+//     setEditingId(null);
+//     setEditForm({});
+//   };
 
-  // Department modals
-  const openDepartmentModal = () => { setShowDepartmentModal(true); setDepartmentInput(''); setDepartmentToDelete(''); };
-  const closeDepartmentModal = () => { setShowDepartmentModal(false); setDepartmentInput(''); setDepartmentToDelete(''); };
+//   const saveEdit = () => {
+//     if (!editForm.firstName.trim() || !editForm.email.trim()) {
+//       setError("First Name and Email cannot be empty.");
+//       return;
+//     }
 
-  const addDepartment = () => {
-    const v = departmentInput.trim();
-    if (v && !departments.includes(v)) {
-      setDepartments([...departments, v]);
-      setDepartmentInput('');
-    }
-  };
-  const deleteDepartment = (d) => {
-    setDepartments(departments.filter(dep => dep !== d));
-    if (newUserForm.department === d)
-      setNewUserForm(prev => ({ ...prev, department: departments[0] || '' }));
-    if (editForm.department === d)
-      setEditForm(prev => ({ ...prev, department: departments[0] || '' }));
-    setDepartmentToDelete('');
-  };
+//     setUsers((prev) =>
+//       prev.map((u) => (u.id === editingId ? { ...editForm } : u))
+//     );
 
-  return (
-    <div className="users-container">
-      <style jsx global>{`
-        body { background: #D8F7FA; min-height: 100vh; }
-      `}</style>
-      {/* Header */}
-      <div className="users-header">
-        <h1 className="users-title">User Management System 🧑‍💼</h1>
-        <p className="users-subtitle">Manage your team members, roles, and administrative settings.</p>
-        {error && <p className="error-message">{error}</p>}
-      </div>
-      <div className="users-grid">
-        {/* FORM SECTION */}
-        <div className="users-form-card glassmorphism" aria-labelledby="users-form-title">
-          <div className="card-header">
-            <h2 id="users-form-title" className="card-title">
-              <FiUserPlus className="icon-spacing" /> Add New User
-            </h2>
-          </div>
-          <div className="form-grid-expanded">
-            <div className="input-group">
-              <label className="input-label">Full Name *</label>
-              <input className="modern-input" name="firstName"
-                value={newUserForm.firstName}
-                onChange={handleNewUserChange}
-                placeholder="Full Name"
-              />
-            </div>
-            <div className="input-group">
-              <label className="input-label">Email Address *</label>
-              <input className="modern-input" name="email"
-                value={newUserForm.email}
-                onChange={handleNewUserChange}
-                placeholder="Email Address"
-                type="email"
-              />
-            </div>
-            <div className="input-group">
-              <label className="input-label">Mobile Number</label>
-              <input className="modern-input" name="mobileNumber"
-                value={newUserForm.mobileNumber}
-                onChange={handleNewUserChange}
-                placeholder="Mobile Number"
-                type="tel"
-              />
-            </div>
-            {/* Role dropdown with add/delete */}
-            <div className="input-group" style={{ position: 'relative' }}>
-              <label className="input-label">Role
-                <FiPlus style={{ cursor: 'pointer', marginLeft: 8, color: '#667eea' }}
-                  onClick={openRoleModal} title="Edit roles" />
-              </label>
-              <select className="modern-select" name="role"
-                value={newUserForm.role}
-                onChange={handleNewUserChange}>
-                {roles.map(r => (
-                  <option key={r}>{r}</option>
-                ))}
-              </select>
-            </div>
-            {/* Department dropdown with add/delete */}
-            <div className="input-group" style={{ position: 'relative' }}>
-              <label className="input-label">Department
-                <FiPlus style={{ cursor: 'pointer', marginLeft: 8, color: '#667eea' }}
-                  onClick={openDepartmentModal} title="Edit departments" />
-              </label>
-              <select className="modern-select" name="department"
-                value={newUserForm.department}
-                onChange={handleNewUserChange}>
-                {departments.map(d => (
-                  <option key={d}>{d}</option>
-                ))}
-              </select>
-            </div>
-            <div className="input-group checkbox-group">
-              <label className="input-label">User Status</label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="active"
-                  checked={newUserForm.active}
-                  onChange={handleNewUserChange}
-                />
-                <span className="checkbox-text">{newUserForm.active ? 'Active' : 'Inactive'}</span>
-              </label>
-            </div>
-            <div className="input-group checkbox-group">
-              <label className="input-label">Password Reset</label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="passwordResetNeeded"
-                  checked={newUserForm.passwordResetNeeded}
-                  onChange={handleNewUserChange}
-                />
-                <span className="checkbox-text">Reset on next login</span>
-              </label>
-            </div>
-          </div>
-          <button className="create-btn" onClick={create}>
-            <FiUserPlus className="btn-icon" />
-            Create User
-          </button>
-        </div>
-        {/* LIST SECTION */}
-        <div className="users-list-card glassmorphism" aria-labelledby="users-list-title">
-          <div className="card-header">
-            <h2 id="users-list-title" className="card-title">
-              Team Members ({filteredUsers.length})
-            </h2>
-            <div className="search-container">
-              <FiSearch className="search-icon" />
-              <input
-                type="text"
-                className="search-input"
-                placeholder="Search users..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="table-container">
-            <table className="modern-table" role="table" aria-label="Users table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Department</th>
-                  <th>Role</th>
-                  <th>Active</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map(u => (
-                  <tr key={u.id} className={editingId === u.id ? 'editing-row' : ''}>
-                    {editingId === u.id ? (
-                      <>
-                        <td>
-                          <input className="edit-input" name="firstName"
-                            value={editForm.firstName || ''}
-                            onChange={handleEditChange}
-                            placeholder="First Name"
-                          />
-                        </td>
-                        <td>
-                          <input className="edit-input" name="email"
-                            value={editForm.email || ''}
-                            onChange={handleEditChange}
-                          />
-                        </td>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <select className="edit-select"
-                              name="department"
-                              value={editForm.department || defaultNewUser.department}
-                              onChange={handleEditChange}>
-                              {departments.map(d => (
-                                <option key={d}>{d}</option>
-                              ))}
-                            </select>
-                            <FiPlus style={{ cursor: 'pointer', color: '#667eea' }}
-                              onClick={openDepartmentModal} title="Edit departments" />
-                          </div>
-                        </td>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <select className="edit-select"
-                              name="role"
-                              value={editForm.role || defaultNewUser.role}
-                              onChange={handleEditChange}>
-                              {roles.map(r => (
-                                <option key={r}>{r}</option>
-                              ))}
-                            </select>
-                            <FiPlus style={{ cursor: 'pointer', color: '#667eea' }}
-                              onClick={openRoleModal} title="Edit roles" />
-                          </div>
-                        </td>
-                        <td>
-                          <input type="checkbox"
-                            name="active"
-                            checked={editForm.active || false}
-                            onChange={handleEditChange}
-                          />
-                        </td>
-                        <td>
-                          <div className="action-buttons">
-                            <button onClick={() => saveEdit(u.id)} className="btn-success" title="Save">
-                              <FiCheck />
-                            </button>
-                            <button onClick={cancelEdit} className="btn-cancel" title="Cancel">
-                              <FiX />
-                            </button>
-                          </div>
-                        </td>
-                      </>
-                    ) : (
-                      <>
-                        <td>
-                          <div className="user-info">
-                            <div className="avatar">{u.firstName ? u.firstName.charAt(0) : (u.name ? u.name.charAt(0) : 'U')}</div>
-                            <span>{u.firstName || u.name} {u.lastName}</span>
-                            <div className="file-indicator" title={u.profileFile ? `File: ${u.profileFile.name}` : 'No file'}>
-                              {u.profileFile && '📁'}
-                            </div>
-                          </div>
-                        </td>
-                        <td>{u.email}</td>
-                        <td>
-                          <span className={`role-badge ${getRoleColor(u.department || 'engineering')}`}>
-                            {u.department}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`role-badge ${getRoleColor(u.role || 'developer')}`}>
-                            {u.role}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`status-dot ${u.active ? 'status-active' : 'status-inactive'}`}></span>
-                        </td>
-                        <td>
-                          <div className="action-buttons">
-                            <button onClick={() => startEdit(u)} className="btn-edit" title="Edit">
-                              <FiEdit2 />
-                            </button>
-                            <button onClick={() => remove(u.id)} className="btn-delete" title="Delete">
-                              <FiTrash2 />
-                            </button>
-                          </div>
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {filteredUsers.length === 0 && (
-              <div className="empty-state">
-                <p>No users found{searchTerm && ` matching "${searchTerm}"`}</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+//     cancelEdit();
+//   };
 
-      {/* MODALS */}
-      {showRoleModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h3>Edit Roles</h3>
-            <div style={{ marginBottom: 12 }}>
-              <input type="text"
-                placeholder="Add new role"
-                className="modern-input"
-                value={roleInput}
-                onChange={e => setRoleInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && addRole()}
-              />
-              <button onClick={addRole} className="create-btn" style={{ marginTop: 8, fontSize: '1rem' }}>Add</button>
-            </div>
-            <div>
-              {roles.map(r => (
-                <div key={r} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                  <span>{r}</span>
-                  <FiMinus style={{ cursor: 'pointer', color: '#e53e3e' }}
-                    title="Delete role"
-                    onClick={() => setRoleToDelete(r)}
-                  />
-                  {roleToDelete === r && (
-                    <span style={{ marginLeft: 6 }}>
-                      Delete?
-                      <button className="btn-delete" onClick={() => deleteRole(r)} style={{ marginLeft: 3, fontSize: '0.9rem' }}>Yes</button>
-                      <button className="btn-cancel" style={{ marginLeft: 3, fontSize: '0.9rem' }} onClick={() => setRoleToDelete('')}>No</button>
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-            <button className="btn-cancel" style={{ marginTop: 16 }} onClick={closeRoleModal}>Close</button>
-          </div>
-        </div>
-      )}
+//   const removeUser = (id) => {
+//     setUsers((prev) => prev.filter((u) => u.id !== id));
+//   };
 
-      {showDepartmentModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h3>Edit Departments</h3>
-            <div style={{ marginBottom: 12 }}>
-              <input type="text"
-                placeholder="Add new department"
-                className="modern-input"
-                value={departmentInput}
-                onChange={e => setDepartmentInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && addDepartment()}
-              />
-              <button onClick={addDepartment} className="create-btn" style={{ marginTop: 8, fontSize: '1rem' }}>Add</button>
-            </div>
-            <div>
-              {departments.map(d => (
-                <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                  <span>{d}</span>
-                  <FiMinus
-                    style={{ cursor: 'pointer', color: '#e53e3e' }}
-                    title="Delete department"
-                    onClick={() => setDepartmentToDelete(d)}
-                  />
-                  {departmentToDelete === d && (
-                    <span style={{ marginLeft: 6 }}>
-                      Delete?
-                      <button className="btn-delete" onClick={() => deleteDepartment(d)} style={{ marginLeft: 3, fontSize: '0.9rem' }}>Yes</button>
-                      <button className="btn-cancel" style={{ marginLeft: 3, fontSize: '0.9rem' }} onClick={() => setDepartmentToDelete('')}>No</button>
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-            <button className="btn-cancel" style={{ marginTop: 16 }} onClick={closeDepartmentModal}>Close</button>
-          </div>
-        </div>
-      )}
+//   /* ----------------------------- DUMMY CREATE USER ----------------------------- */
 
-      {/* --- Modal Styles --- */}
-      <style jsx>{`
-        .modal-overlay {
-          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-          background: rgba(0,0,0,.15);
-          z-index: 1100;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-        }
-        .modal-content {
-          background: #fff;
-          border-radius: 12px;
-          padding: 30px 35px;
-          box-shadow: 0 8px 32px rgba(0,0,0,.15);
-          min-width: 350px;
-          max-width: 95vw;
-          font-size: 1.03rem;
-          color: #2d3748;
-        }
-        .modal-content h3 { margin-top:0; font-size:1.18em; margin-bottom:0.9em; }
-        .modal-content input { margin-bottom:6px; }
+//   const addDummyUser = () => {
+//     const newUser = {
+//       id: uuidv4(),
+//       firstName: "New",
+//       lastName: "User",
+//       email: `user${Math.floor(Math.random() * 10000)}@example.com`,
+//       department: departments[0],
+//       role: roles[0],
+//       ticketsIssued: 0,
+//       ticketsResolved: 0,
+//       active: true,
+//     };
 
-        .users-container {
-          min-height: 100vh;
-          background: #D8F7FA;
-          padding: 20px;
-        }
-        .users-header {
-          text-align: center;
-          margin-bottom: 40px;
-          color: #2d3748;
-        }
-        .users-title {
-          font-size: 2.5rem;
-          font-weight: 700;
-          margin-bottom: 8px;
-        }
-        .users-subtitle {
-          font-size: 1.1rem;
-          opacity: 0.8;
-          color: #4a5568;
-        }
-        .error-message {
-          color: #e53e3e;
-          background: #fed7d7;
-          padding: 8px 15px;
-          border-radius: 8px;
-          margin-top: 15px;
-          display: inline-block;
-          font-weight: 500;
-        }
-        .users-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 30px;
-          max-width: 1400px;
-          margin: 0 auto;
-        }
-        @media (min-width: 1024px) {
-          .users-grid {
-            grid-template-columns: 450px 1fr;
-          }
-        }
-        .glassmorphism {
-          background: rgba(255, 255, 255, 0.95);
-          backdrop-filter: blur(10px);
-          border-radius: 20px;
-          border: 1px solid rgba(255, 255, 255, 0.2);
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-        }
-        .users-form-card,
-        .users-list-card {
-          padding: 30px;
-        }
-        .card-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 30px;
-          flex-wrap: wrap;
-          gap: 15px;
-        }
-        .card-title {
-          font-size: 1.5rem;
-          font-weight: 600;
-          color: #2d3748;
-          display: flex;
-          align-items: center;
-        }
-        .icon-spacing {
-          margin-right: 10px;
-        }
-        .form-grid-expanded {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 20px;
-          margin-bottom: 30px;
-        }
-        .input-group {
-          display: flex;
-          flex-direction: column;
-        }
-        .input-label {
-          font-weight: 500;
-          margin-bottom: 8px;
-          color: #4a5568;
-        }
-        .checkbox-group {
-          grid-column: span 1;
-        }
-        .checkbox-label {
-          display: flex;
-          align-items: center;
-          font-weight: 400;
-          color: #4a5568;
-          cursor: pointer;
-          padding: 10px;
-          border-radius: 8px;
-        }
-        .checkbox-label input[type="checkbox"] {
-          margin-right: 10px;
-          width: 18px;
-          height: 18px;
-          accent-color: #667eea;
-        }
-        .file-group input[type="file"] {
-          display: none;
-        }
-        .file-upload-btn {
-          padding: 12px 16px;
-          border: 2px solid #667eea;
-          border-radius: 10px;
-          font-size: 1rem;
-          font-weight: 500;
-          color: #667eea;
-          background: #ebf4ff;
-          cursor: pointer;
-          transition: background-color 0.2s;
-          display: flex;
-          align-items: center;
-          justify-content: flex-start;
-        }
-        .file-upload-btn:hover {
-          background: #d4e3ff;
-        }
-        .file-upload-btn .btn-icon {
-          margin-right: 8px;
-          font-size: 1.2rem;
-        }
-        .modern-input,
-        .modern-select {
-          padding: 12px 16px;
-          border: 2px solid #e2e8f0;
-          border-radius: 10px;
-          font-size: 1rem;
-          transition: all 0.3s ease;
-          width: 100%;
-          box-sizing: border-box;
-        }
-        .modern-input:focus,
-        .modern-select:focus {
-          outline: none;
-          border-color: #667eea;
-          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        .create-btn {
-          grid-column: 1 / -1;
-          width: 100%;
-          padding: 14px;
-          background: #4e54c8;
-          color: white;
-          border: none;
-          border-radius: 10px;
-          font-size: 1rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: transform 0.2s ease;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .create-btn:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-        }
-        .btn-icon {
-          margin-right: 8px;
-        }
-        .search-container {
-          position: relative;
-          min-width: 250px;
-        }
-        .search-input {
-          padding: 12px 16px 12px 40px;
-          border: 2px solid #e2e8f0;
-          border-radius: 10px;
-          font-size: 1rem;
-          width: 100%;
-          transition: all 0.3s ease;
-        }
-        .search-input:focus {
-          outline: none;
-          border-color: #667eea;
-          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        .search-icon {
-          position: absolute;
-          left: 12px;
-          top: 50%;
-          transform: translateY(-50%);
-          color: #a0aec0;
-        }
-        .table-container {
-          border-radius: 10px;
-        }
-        .modern-table {
-          width: 100%;
-          border-collapse: collapse;
-          table-layout: auto;
-        }
-        .modern-table th {
-          background: #f7fafc;
-          padding: 12px 8px;
-          text-align: left;
-          font-weight: 600;
-          color: #4a5568;
-          border-bottom: 2px solid #e2e8f0;
-          word-wrap: break-word;
-        }
-        .modern-table td {
-          padding: 12px 8px;
-          border-bottom: 1px solid #e2e8f0;
-          vertical-align: middle;
-          word-wrap: break-word;
-          white-space: normal;
-        }
-        .modern-table tr:hover {
-          background: #D8F7FA;
-        }
-        .editing-row {
-          background: #fff9e6 !important;
-        }
-        .user-info {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          flex-wrap: wrap;
-          white-space: normal;
-        }
-        .file-indicator {
-          font-size: 1.1em;
-          cursor: help;
-          white-space: nowrap;
-        }
-        .avatar {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background:#4e54c8;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          font-weight: 600;
-          font-size: 1.1rem;
-          flex-shrink: 0;
-        }
-        .status-dot {
-          height: 10px;
-          width: 10px;
-          border-radius: 50%;
-          display: inline-block;
-          margin-right: 5px;
-        }
-        .status-active {
-          background-color: #48bb78;
-        }
-        .status-inactive {
-          background-color: #e53e3e;
-        }
-        .role-badge {
-          padding: 6px 12px;
-          border-radius: 20px;
-          font-size: 0.85rem;
-          font-weight: 500;
-          white-space: nowrap;
-        }
-        .role-admin {
-          background: #fed7d7;
-          color: #c53030;
-        }
-        .role-manager {
-          background: #feebc8;
-          color: #d69e2e;
-        }
-        .role-developer, .role-engineering {
-          background: #c6f6d5;
-          color: #276749;
-        }
-        .role-reporter {
-          background: #e9d8fd;
-          color: #6b46c1;
-        }
-        .role-sales {
-          background: #bee3f8;
-          color: #2c5282;
-        }
-        .role-hr {
-          background: #fff0f5;
-          color: #d53f8c;
-        }
-        .role-marketing {
-          background: #faf089;
-          color: #744210;
-        }
-        .action-buttons {
-          display: flex;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-        .btn-edit,
-        .btn-delete,
-        .btn-success,
-        .btn-cancel {
-          padding: 8px;
-          border: none;
-          border-radius: 8px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .btn-edit {
-          background: #e6fffa;
-          color: #234e52;
-        }
-        .btn-edit:hover {
-          background: #b2f5ea;
-        }
-        .btn-delete {
-          background: #fed7d7;
-          color: #c53030;
-        }
-        .btn-delete:hover {
-          background: #feb2b2;
-        }
-        .btn-success {
-          background: #c6f6d5;
-          color: #276749;
-        }
-        .btn-success:hover {
-          background: #9ae6b4;
-        }
-        .btn-cancel {
-          background: #fed7d7;
-          color: #c53030;
-        }
-        .btn-cancel:hover {
-          background: #feb2b2;
-        }
-        .edit-input,
-        .edit-select {
-          padding: 8px 12px;
-          border: 2px solid #e2e8f0;
-          border-radius: 6px;
-          width: 100%;
-          font-size: 0.9rem;
-          box-sizing: border-box;
-        }
-        .edit-input:focus,
-        .edit-select:focus {
-          outline: none;
-          border-color: #667eea;
-        }
-        .empty-state {
-          text-align: center;
-          padding: 40px;
-          color: #a0aec0;
-          font-style: italic;
-        }
-        @media (max-width: 1024px) {
-          .form-grid-expanded {
-            grid-template-columns: 1fr;
-          }
-          .users-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-        @media (max-width: 768px) {
-          .users-container {
-            padding: 10px;
-          }
-          .users-title {
-            font-size: 2rem;
-          }
-          .users-form-card,
-          .users-list-card {
-            padding: 20px;
-          }
-          .card-header {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .search-container {
-            min-width: auto;
-          }
-          .modern-table {
-            font-size: 0.85rem;
-          }
-          .modern-table th,
-          .modern-table td {
-            padding: 8px 6px;
-          }
-          .action-buttons {
-            flex-direction: row;
-          }
-          .user-info {
-            gap: 6px;
-          }
-        }
-        @media (max-width: 480px) {
-          .users-title {
-            font-size: 1.75rem;
-          }
-          .card-title {
-            font-size: 1.25rem;
-          }
-          .user-info {
-            flex-direction: column;
-            text-align: center;
-            align-items: flex-start;
-          }
-          .avatar {
-            width: 32px;
-            height: 32px;
-            font-size: 1rem;
-          }
-        }
-      `}</style>
-    </div>
-  );
-}
+//     setUsers((prev) => [...prev, newUser]);
+//   };
+
+//   /* ----------------------------- FILTER USERS ----------------------------- */
+
+//   const filteredUsers = users.filter((user) =>
+//     JSON.stringify(user).toLowerCase().includes(searchTerm.toLowerCase())
+//   );
+
+//   /* ----------------------------- MODAL ACTIONS ----------------------------- */
+
+//   const addRole = () => {
+//     const r = roleInput.trim();
+//     if (r && !roles.includes(r)) setRoles([...roles, r]);
+//     setRoleInput("");
+//   };
+
+//   const addDepartment = () => {
+//     const d = departmentInput.trim();
+//     if (d && !departments.includes(d)) setDepartments([...departments, d]);
+//     setDepartmentInput("");
+//   };
+
+//   /* =======================================================================
+//      JSX RENDER
+//   ======================================================================= */
+
+//   return (
+//     <div style={{
+//       padding: "20px",
+//       fontFamily: "Arial, sans-serif",
+//       backgroundColor: "#f5f5f5",
+//       minHeight: "100vh"
+//     }}>
+//       {/* HEADER */}
+//       <div style={{
+//         marginBottom: "30px"
+//       }}>
+//         <h1 style={{
+//           fontSize: "24px",
+//           fontWeight: "bold",
+//           marginBottom: "8px",
+//           color: "#333"
+//         }}>User Management System</h1>
+//         <p style={{
+//           fontSize: "14px",
+//           color: "#666",
+//           marginBottom: "20px"
+//         }}>
+//           Manage your team members, roles, and administrative settings.
+//         </p>
+//         <p style={{
+//           fontSize: "12px",
+//           color: "#999",
+//           marginBottom: "20px"
+//         }}>
+//           Note: All user details can be edited except email (unique identifier)
+//         </p>
+
+//         <button onClick={addDummyUser} style={{
+//           backgroundColor: "#007bff",
+//           color: "white",
+//           border: "none",
+//           padding: "8px 16px",
+//           borderRadius: "4px",
+//           cursor: "pointer",
+//           display: "flex",
+//           alignItems: "center",
+//           gap: "8px"
+//         }}>
+//           <FiUserPlus /> Add Dummy User
+//         </button>
+
+//         {error && <p style={{
+//           color: "red",
+//           marginTop: "10px"
+//         }}>{error}</p>}
+//       </div>
+
+//       {/* LIST SECTION */}
+//       <div style={{
+//         backgroundColor: "white",
+//         borderRadius: "8px",
+//         boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+//         overflow: "hidden"
+//       }}>
+//         <div style={{
+//           padding: "20px",
+//           borderBottom: "1px solid #eee"
+//         }}>
+//           <h2 style={{
+//             fontSize: "18px",
+//             fontWeight: "bold",
+//             marginBottom: "16px"
+//           }}>Team Members ({filteredUsers.length})</h2>
+
+//           <div style={{
+//             position: "relative",
+//             width: "300px"
+//           }}>
+//             <FiSearch style={{
+//               position: "absolute",
+//               left: "10px",
+//               top: "50%",
+//               transform: "translateY(-50%)",
+//               color: "#999"
+//             }} />
+//             <input
+//               type="text"
+//               style={{
+//                 width: "100%",
+//                 padding: "8px 8px 8px 35px",
+//                 border: "1px solid #ddd",
+//                 borderRadius: "4px",
+//                 fontSize: "14px"
+//               }}
+//               placeholder="Search users..."
+//               value={searchTerm}
+//               onChange={(e) => setSearchTerm(e.target.value)}
+//             />
+//           </div>
+//         </div>
+
+//         {/* TABLE */}
+//         <div style={{
+//           overflowX: "auto"
+//         }}>
+//           <table style={{
+//             width: "100%",
+//             borderCollapse: "collapse"
+//           }}>
+//             <thead>
+//               <tr style={{
+//                 backgroundColor: "#f8f9fa",
+//                 borderBottom: "1px solid #dee2e6"
+//               }}>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Name</th>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Email</th>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Department</th>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Role</th>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Tickets Issued</th>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Tickets Resolved</th>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Active</th>
+//                 <th style={{
+//                   padding: "12px",
+//                   textAlign: "left",
+//                   fontSize: "14px",
+//                   fontWeight: "bold",
+//                   color: "#333"
+//                 }}>Actions</th>
+//               </tr>
+//             </thead>
+
+//             <tbody>
+//               {filteredUsers.map((u, index) => (
+//                 <tr key={u.id} style={{
+//                   backgroundColor: index % 2 === 0 ? "#fff" : "#f8f9fa",
+//                   borderBottom: "1px solid #dee2e6"
+//                 }}>
+//                   {/* EDIT MODE */}
+//                   {editingId === u.id ? (
+//                     <>
+//                       <td style={{ padding: "12px" }}>
+//                         <input
+//                           style={{
+//                             padding: "6px",
+//                             border: "1px solid #ddd",
+//                             borderRadius: "4px",
+//                             width: "100%"
+//                           }}
+//                           name="firstName"
+//                           value={editForm.firstName}
+//                           onChange={(e) =>
+//                             setEditForm({ ...editForm, firstName: e.target.value })
+//                           }
+//                         />
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <input style={{
+//                           padding: "6px",
+//                           border: "1px solid #ddd",
+//                           borderRadius: "4px",
+//                           width: "100%",
+//                           backgroundColor: "#f5f5f5"
+//                         }} value={u.email} disabled />
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <select
+//                           style={{
+//                             padding: "6px",
+//                             border: "1px solid #ddd",
+//                             borderRadius: "4px",
+//                             width: "100%"
+//                           }}
+//                           value={editForm.department}
+//                           onChange={(e) =>
+//                             setEditForm({ ...editForm, department: e.target.value })
+//                           }
+//                         >
+//                           {departments.map((d) => (
+//                             <option key={d}>{d}</option>
+//                           ))}
+//                         </select>
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <select
+//                           style={{
+//                             padding: "6px",
+//                             border: "1px solid #ddd",
+//                             borderRadius: "4px",
+//                             width: "100%"
+//                           }}
+//                           value={editForm.role}
+//                           onChange={(e) =>
+//                             setEditForm({ ...editForm, role: e.target.value })
+//                           }
+//                         >
+//                           {roles.map((r) => (
+//                             <option key={r}>{r}</option>
+//                           ))}
+//                         </select>
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>{u.ticketsIssued}</td>
+//                       <td style={{ padding: "12px" }}>{u.ticketsResolved}</td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <input
+//                           type="checkbox"
+//                           checked={editForm.active}
+//                           onChange={(e) =>
+//                             setEditForm({ ...editForm, active: e.target.checked })
+//                           }
+//                         />
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <button style={{
+//                           backgroundColor: "#28a745",
+//                           color: "white",
+//                           border: "none",
+//                           borderRadius: "4px",
+//                           padding: "6px 10px",
+//                           marginRight: "8px",
+//                           cursor: "pointer"
+//                         }} onClick={saveEdit}>
+//                           <FiCheck />
+//                         </button>
+//                         <button style={{
+//                           backgroundColor: "#dc3545",
+//                           color: "white",
+//                           border: "none",
+//                           borderRadius: "4px",
+//                           padding: "6px 10px",
+//                           cursor: "pointer"
+//                         }} onClick={cancelEdit}>
+//                           <FiX />
+//                         </button>
+//                       </td>
+//                     </>
+//                   ) : (
+//                     /* VIEW MODE */
+//                     <>
+//                       <td style={{ padding: "12px" }}>
+//                         <div style={{
+//                           display: "flex",
+//                           alignItems: "center",
+//                           gap: "8px"
+//                         }}>
+//                           <div style={{
+//                             width: "32px",
+//                             height: "32px",
+//                             borderRadius: "50%",
+//                             backgroundColor: "#007bff",
+//                             color: "white",
+//                             display: "flex",
+//                             alignItems: "center",
+//                             justifyContent: "center",
+//                             fontSize: "14px",
+//                             fontWeight: "bold"
+//                           }}>
+//                             {u.firstName?.charAt(0) || "U"}
+//                           </div>
+//                           {u.firstName} {u.lastName}
+//                         </div>
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>{u.email}</td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <span
+//                           style={{
+//                             backgroundColor: "#e9ecef",
+//                             color: "#495057",
+//                             padding: "4px 8px",
+//                             borderRadius: "4px",
+//                             fontSize: "12px"
+//                           }}
+//                         >
+//                           {u.department}
+//                         </span>
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <span style={{
+//                           backgroundColor: "#e9ecef",
+//                           color: "#495057",
+//                           padding: "4px 8px",
+//                           borderRadius: "4px",
+//                           fontSize: "12px"
+//                         }}>
+//                           {u.role}
+//                         </span>
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>{u.ticketsIssued}</td>
+//                       <td style={{ padding: "12px" }}>{u.ticketsResolved}</td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <span
+//                           style={{
+//                             display: "inline-block",
+//                             width: "10px",
+//                             height: "10px",
+//                             borderRadius: "50%",
+//                             backgroundColor: u.active ? "#28a745" : "#dc3545"
+//                           }}
+//                         ></span>
+//                       </td>
+
+//                       <td style={{ padding: "12px" }}>
+//                         <button style={{
+//                           backgroundColor: "#007bff",
+//                           color: "white",
+//                           border: "none",
+//                           borderRadius: "4px",
+//                           padding: "6px 10px",
+//                           marginRight: "8px",
+//                           cursor: "pointer"
+//                         }} onClick={() => startEdit(u)}>
+//                           <FiEdit2 />
+//                         </button>
+//                         <button
+//                           style={{
+//                             backgroundColor: "#dc3545",
+//                             color: "white",
+//                             border: "none",
+//                             borderRadius: "4px",
+//                             padding: "6px 10px",
+//                             cursor: "pointer"
+//                           }}
+//                           onClick={() => removeUser(u.id)}
+//                         >
+//                           <FiTrash2 />
+//                         </button>
+//                       </td>
+//                     </>
+//                   )}
+//                 </tr>
+//               ))}
+//             </tbody>
+//           </table>
+
+//           {filteredUsers.length === 0 && (
+//             <div style={{
+//               padding: "40px",
+//               textAlign: "center",
+//               color: "#999"
+//             }}>No users found</div>
+//           )}
+//         </div>
+//       </div>
+
+//       {/* Role Modal */}
+//       {showRoleModal && (
+//         <div style={{
+//           position: "fixed",
+//           top: 0,
+//           left: 0,
+//           right: 0,
+//           bottom: 0,
+//           backgroundColor: "rgba(0,0,0,0.5)",
+//           display: "flex",
+//           alignItems: "center",
+//           justifyContent: "center",
+//           zIndex: 1000
+//         }}>
+//           <div style={{
+//             backgroundColor: "white",
+//             borderRadius: "8px",
+//             padding: "20px",
+//             width: "400px",
+//             maxWidth: "90vw"
+//           }}>
+//             <h3 style={{
+//               marginBottom: "16px",
+//               fontSize: "18px",
+//               fontWeight: "bold"
+//             }}>Edit Roles</h3>
+
+//             <div style={{
+//               display: "flex",
+//               marginBottom: "16px"
+//             }}>
+//               <input
+//                 type="text"
+//                 style={{
+//                   flex: 1,
+//                   padding: "8px",
+//                   border: "1px solid #ddd",
+//                   borderRadius: "4px 0 0 4px"
+//                 }}
+//                 placeholder="Add new role"
+//                 value={roleInput}
+//                 onChange={(e) => setRoleInput(e.target.value)}
+//               />
+//               <button onClick={addRole} style={{
+//                 backgroundColor: "#007bff",
+//                 color: "white",
+//                 border: "none",
+//                 borderRadius: "0 4px 4px 0",
+//                 padding: "8px 16px",
+//                 cursor: "pointer"
+//               }}>
+//                 Add
+//               </button>
+//             </div>
+
+//             <div style={{
+//               maxHeight: "200px",
+//               overflowY: "auto",
+//               marginBottom: "16px"
+//             }}>
+//               {roles.map((r) => (
+//                 <div key={r} style={{
+//                   display: "flex",
+//                   justifyContent: "space-between",
+//                   alignItems: "center",
+//                   padding: "8px",
+//                   borderBottom: "1px solid #eee"
+//                 }}>
+//                   <span>{r}</span>
+//                   <FiMinus
+//                     style={{
+//                       color: "#dc3545",
+//                       cursor: "pointer"
+//                     }}
+//                     onClick={() => setRoleToDelete(r)}
+//                   />
+//                 </div>
+//               ))}
+//             </div>
+
+//             <button style={{
+//               backgroundColor: "#6c757d",
+//               color: "white",
+//               border: "none",
+//               borderRadius: "4px",
+//               padding: "8px 16px",
+//               cursor: "pointer",
+//               width: "100%"
+//             }} onClick={() => setShowRoleModal(false)}>
+//               Close
+//             </button>
+//           </div>
+//         </div>
+//       )}
+
+//       {/* Department Modal */}
+//       {showDepartmentModal && (
+//         <div style={{
+//           position: "fixed",
+//           top: 0,
+//           left: 0,
+//           right: 0,
+//           bottom: 0,
+//           backgroundColor: "rgba(0,0,0,0.5)",
+//           display: "flex",
+//           alignItems: "center",
+//           justifyContent: "center",
+//           zIndex: 1000
+//         }}>
+//           <div style={{
+//             backgroundColor: "white",
+//             borderRadius: "8px",
+//             padding: "20px",
+//             width: "400px",
+//             maxWidth: "90vw"
+//           }}>
+//             <h3 style={{
+//               marginBottom: "16px",
+//               fontSize: "18px",
+//               fontWeight: "bold"
+//             }}>Edit Departments</h3>
+
+//             <div style={{
+//               display: "flex",
+//               marginBottom: "16px"
+//             }}>
+//               <input
+//                 type="text"
+//                 style={{
+//                   flex: 1,
+//                   padding: "8px",
+//                   border: "1px solid #ddd",
+//                   borderRadius: "4px 0 0 4px"
+//                 }}
+//                 placeholder="Add new department"
+//                 value={departmentInput}
+//                 onChange={(e) => setDepartmentInput(e.target.value)}
+//               />
+//               <button onClick={addDepartment} style={{
+//                 backgroundColor: "#007bff",
+//                 color: "white",
+//                 border: "none",
+//                 borderRadius: "0 4px 4px 0",
+//                 padding: "8px 16px",
+//                 cursor: "pointer"
+//               }}>
+//                 Add
+//               </button>
+//             </div>
+
+//             <div style={{
+//               maxHeight: "200px",
+//               overflowY: "auto",
+//               marginBottom: "16px"
+//             }}>
+//               {departments.map((d) => (
+//                 <div key={d} style={{
+//                   display: "flex",
+//                   justifyContent: "space-between",
+//                   alignItems: "center",
+//                   padding: "8px",
+//                   borderBottom: "1px solid #eee"
+//                 }}>
+//                   <span>{d}</span>
+//                   <FiMinus
+//                     style={{
+//                       color: "#dc3545",
+//                       cursor: "pointer"
+//                     }}
+//                     onClick={() => setDepartmentToDelete(d)}
+//                   />
+//                 </div>
+//               ))}
+//             </div>
+
+//             <button
+//               style={{
+//                 backgroundColor: "#6c757d",
+//                 color: "white",
+//                 border: "none",
+//                 borderRadius: "4px",
+//                 padding: "8px 16px",
+//                 cursor: "pointer",
+//                 width: "100%"
+//               }}
+//               onClick={() => setShowDepartmentModal(false)}
+//             >
+//               Close
+//             </button>
+//           </div>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
 
 
 
@@ -2059,3 +1187,674 @@ export default function Users() {
 
 
 // 
+
+import React, { useEffect, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
+import {
+  FiUserPlus, FiEdit2, FiTrash2, FiCheck, FiX, FiSearch, FiPlus, FiMinus,
+} from "react-icons/fi";
+
+const USERS_KEY = "user-management-users";
+const ROLES_KEY = "user-management-roles";
+const DEPARTMENTS_KEY = "user-management-departments";
+
+const defaultRoles = [
+  "Associate Developer",
+  "Senior Developer",
+  "HR",
+  "Administration",
+];
+
+const defaultDepartments = [
+  "Front End",
+  "Back End",
+  "Middle Ware",
+  "AI/ML",
+  "Flow Track",
+  "DevOps",
+  "Networking",
+  "Testing",
+  "HR",
+  "Marketing",
+];
+
+function getStored(key, fallback) {
+  const saved = localStorage.getItem(key);
+  try {
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function setStored(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+export default function Users() {
+  const [users, setUsers] = useState(() => getStored(USERS_KEY, []));
+  const [roles, setRoles] = useState(() => getStored(ROLES_KEY, defaultRoles));
+  const [departments, setDepartments] = useState(() =>
+    getStored(DEPARTMENTS_KEY, defaultDepartments)
+  );
+  const [searchTerm, setSearchTerm] = useState("");
+  const [error, setError] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [showRoleModal, setShowRoleModal] = useState(false);
+  const [showDepartmentModal, setShowDepartmentModal] = useState(false);
+  const [roleInput, setRoleInput] = useState("");
+  const [departmentInput, setDepartmentInput] = useState("");
+  const [roleToDelete, setRoleToDelete] = useState("");
+  const [departmentToDelete, setDepartmentToDelete] = useState("");
+
+  useEffect(() => setStored(USERS_KEY, users), [users]);
+  useEffect(() => setStored(ROLES_KEY, roles), [roles]);
+  useEffect(() => setStored(DEPARTMENTS_KEY, departments), [departments]);
+
+  const startEdit = (u) => {
+    setEditingId(u.id);
+    setEditForm({ ...u });
+    setError(null);
+  };
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditForm({});
+  };
+  const saveEdit = () => {
+    if (!editForm.firstName.trim() || !editForm.email.trim()) {
+      setError("First Name and Email cannot be empty.");
+      return;
+    }
+    setUsers((prev) =>
+      prev.map((u) => (u.id === editingId ? { ...editForm } : u))
+    );
+    cancelEdit();
+  };
+  const removeUser = (id) => {
+    setUsers((prev) => prev.filter((u) => u.id !== id));
+  };
+  const addDummyUser = () => {
+    const newUser = {
+      id: uuidv4(),
+      firstName: "New",
+      lastName: "User",
+      email: `user${Math.floor(Math.random() * 10000)}@example.com`,
+      department: departments[0],
+      role: roles[0],
+      ticketsIssued: 0,
+      ticketsResolved: 0,
+      active: true,
+    };
+    setUsers((prev) => [...prev, newUser]);
+  };
+  const filteredUsers = users.filter((user) =>
+    JSON.stringify(user).toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const addRole = () => {
+    const r = roleInput.trim();
+    if (r && !roles.includes(r)) setRoles([...roles, r]);
+    setRoleInput("");
+  };
+  const addDepartment = () => {
+    const d = departmentInput.trim();
+    if (d && !departments.includes(d)) setDepartments([...departments, d]);
+    setDepartmentInput("");
+  };
+
+  return (
+    <div style={{
+      padding: "0",
+      fontFamily: "Inter, Arial, sans-serif",
+      backgroundColor: "#DBF2FD", // Main background color from screenshot
+      minHeight: "100vh"
+    }}>
+      {/* HEADER */}
+      <div style={{
+        padding: "38px 0 0",
+        textAlign: "center"
+      }}>
+        <h1 style={{
+          fontSize: "32px",
+          fontWeight: 700,
+          marginBottom: "7px",
+          color: "#25415F"
+        }}>
+          User Management System <span role="img" aria-label="man">🧑‍💼</span>
+        </h1>
+        <p style={{
+          fontSize: "16px",
+          color: "#25415F",
+          marginBottom: "4px",
+          fontWeight: 350
+        }}>
+          Manage your team members, roles, and administrative settings.
+        </p>
+        <p style={{
+          fontSize: "13px",
+          color: "#289C91",
+          marginBottom: "25px"
+        }}>
+          Note: All user details can be edited except email (unique identifier).
+        </p>
+      </div>
+
+      <div style={{
+        display: "flex",
+        justifyContent: "center"
+      }}>
+        <div style={{
+          background: "#fff",
+          borderRadius: "13px",
+          boxShadow: "0 2px 26px 0 rgba(79,114,205,.14)",
+          width: "900px",
+          maxWidth: "96vw",
+          margin: "0 auto 32px",
+          overflow: "hidden"
+        }}>
+          {/* Team Header & Search */}
+          <div style={{
+            borderBottom: "1px solid #EDF4FA",
+            padding: "24px 26px 18px",
+            backgroundColor: "#fff",
+            borderTopLeftRadius: "13px",
+            borderTopRightRadius: "13px"
+          }}>
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between"
+            }}>
+              <h2 style={{
+                fontSize: "20px",
+                fontWeight: 700,
+                color: "#25415F"
+              }}>
+                Team Members ({filteredUsers.length})
+              </h2>
+              <div style={{
+                position: "relative",
+                width: "250px"
+              }}>
+                <FiSearch style={{
+                  position: "absolute",
+                  left: "11px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "#A2B8C2"
+                }} />
+                <input
+                  type="text"
+                  style={{
+                    width: "100%",
+                    padding: "9px 11px 9px 35px",
+                    border: "1px solid #B8E0F4",
+                    backgroundColor: "#F3F9FC",
+                    borderRadius: "7px",
+                    fontSize: "15px",
+                    color: "#25415F"
+                  }}
+                  placeholder="Search users..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Add User Button */}
+          <div style={{
+            padding: "20px 26px 0",
+            backgroundColor: "#fff",
+            display: "flex",
+            justifyContent: "flex-end"
+          }}>
+            <button onClick={addDummyUser} style={{
+              backgroundColor: "#00C4A7",
+              color: "white",
+              border: "none",
+              padding: "10px 22px",
+              borderRadius: "7px",
+              cursor: "pointer",
+              fontWeight: 600,
+              fontSize: "15px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              boxShadow: "0 2px 8px rgba(0,196,167,0.13)"
+            }}>
+              <FiUserPlus /> Add Dummy User
+            </button>
+          </div>
+          {error && <p style={{
+            color: "#dc3545",
+            marginTop: "10px",
+            textAlign: "center"
+          }}>{error}</p>}
+
+          {/* Users Table */}
+          <div style={{ overflowX: "auto" }}>
+            <table style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              marginTop: "10px",
+            }}>
+              <thead>
+                <tr style={{
+                  backgroundColor: "#F3F9FC",
+                  borderBottom: "1px solid #EDF4FA"
+                }}>
+                  {["Name", "Email", "Department", "Role", "Tickets Issued", "Tickets Resolved", "Active", "Actions"].map((th, idx) => (
+                    <th key={th} style={{
+                      padding: "13px 10px",
+                      textAlign: "left",
+                      fontSize: "15px",
+                      fontWeight: 600,
+                      color: "#25415F"
+                    }}>
+                      {th}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map((u, index) => (
+                  <tr key={u.id} style={{
+                    backgroundColor: index % 2 === 0 ? "#F6FBFF" : "#fff",
+                    borderBottom: "1.5px solid #EDF4FA",
+                    transition: "all .15s"
+                  }}>
+                    {editingId === u.id ? (
+                      <>
+                        <td style={{ padding: "13px 10px" }}>
+                          <input
+                            style={{
+                              padding: "7px",
+                              border: "1px solid #B8E0F4",
+                              borderRadius: "7px",
+                              width: "100%",
+                              background: "#F3F9FC"
+                            }}
+                            name="firstName"
+                            value={editForm.firstName}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, firstName: e.target.value })
+                            }
+                          />
+                        </td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <input style={{
+                            padding: "7px",
+                            border: "1px solid #B8E0F4",
+                            borderRadius: "7px",
+                            width: "100%",
+                            backgroundColor: "#EDF4FA",
+                            color: "#a2b8c2"
+                          }} value={u.email} disabled />
+                        </td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <select style={{
+                            padding: "7px",
+                            border: "1px solid #B8E0F4",
+                            borderRadius: "7px",
+                            width: "100%",
+                            background: "#F3F9FC",
+                          }}
+                            value={editForm.department}
+                            onChange={(e) => setEditForm({ ...editForm, department: e.target.value })}
+                          >
+                            {departments.map((d) => (
+                              <option key={d}>{d}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <select style={{
+                            padding: "7px",
+                            border: "1px solid #B8E0F4",
+                            borderRadius: "7px",
+                            width: "100%",
+                            background: "#F3F9FC",
+                          }}
+                            value={editForm.role}
+                            onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+                          >
+                            {roles.map((r) => (
+                              <option key={r}>{r}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td style={{ padding: "13px 10px" }}>{u.ticketsIssued}</td>
+                        <td style={{ padding: "13px 10px" }}>{u.ticketsResolved}</td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <input
+                            type="checkbox"
+                            checked={editForm.active}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, active: e.target.checked })
+                            }
+                          />
+                        </td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <button style={{
+                            backgroundColor: "#00C4A7",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "6px",
+                            padding: "6px 12px",
+                            marginRight: "8px",
+                            cursor: "pointer"
+                          }} onClick={saveEdit}>
+                            <FiCheck />
+                          </button>
+                          <button style={{
+                            backgroundColor: "#EC5B67",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "6px",
+                            padding: "6px 12px",
+                            cursor: "pointer"
+                          }} onClick={cancelEdit}>
+                            <FiX />
+                          </button>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td style={{ padding: "13px 10px" }}>
+                          <div style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "11px"
+                          }}>
+                            <div style={{
+                              width: "33px",
+                              height: "33px",
+                              borderRadius: "50%",
+                              backgroundColor: "#78ACEB",
+                              color: "white",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontSize: "15px",
+                              fontWeight: "bold"
+                            }}>
+                              {u.firstName?.charAt(0) || "U"}
+                            </div>
+                            <span style={{ color: "#25415F" }}>
+                              {u.firstName} {u.lastName}
+                            </span>
+                          </div>
+                        </td>
+                        <td style={{ padding: "13px 10px", color: "#25415F" }}>{u.email}</td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <span style={{
+                            backgroundColor: "#CEF4FF",
+                            color: "#25415F",
+                            padding: "5px 13px",
+                            borderRadius: "6px",
+                            fontSize: "13px",
+                            fontWeight: 500,
+                            display: "inline-block"
+                          }}>
+                            {u.department}
+                          </span>
+                        </td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <span style={{
+                            backgroundColor: "#CEF4FF",
+                            color: "#289C91",
+                            padding: "5px 13px",
+                            borderRadius: "6px",
+                            fontSize: "13px",
+                            fontWeight: "bold",
+                            display: "inline-block"
+                          }}>
+                            {u.role}
+                          </span>
+                        </td>
+                        <td style={{ padding: "13px 10px", color: "#25415F" }}>{u.ticketsIssued}</td>
+                        <td style={{ padding: "13px 10px", color: "#25415F" }}>{u.ticketsResolved}</td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <span style={{
+                            display: "inline-block",
+                            width: "14px",
+                            height: "14px",
+                            borderRadius: "50%",
+                            backgroundColor: u.active ? "#00C4A7" : "#EC5B67",
+                            border: "2px solid #fff",
+                            boxShadow: "0 2px 6px rgb(0 0 0 / 3%)"
+                          }}>
+                          </span>
+                        </td>
+                        <td style={{ padding: "13px 10px" }}>
+                          <button style={{
+                            backgroundColor: "#78ACEB",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "6px",
+                            padding: "7px 13px",
+                            marginRight: "8px",
+                            cursor: "pointer"
+                          }} onClick={() => startEdit(u)}>
+                            <FiEdit2 />
+                          </button>
+                          <button style={{
+                            backgroundColor: "#EC5B67",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "6px",
+                            padding: "7px 13px",
+                            cursor: "pointer"
+                          }} onClick={() => removeUser(u.id)}>
+                            <FiTrash2 />
+                          </button>
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {filteredUsers.length === 0 && (
+              <div style={{
+                padding: "40px",
+                textAlign: "center",
+                color: "#A2B8C2"
+              }}>No users found</div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Role Modal */}
+      {showRoleModal && (
+        <div style={{
+          position: "fixed",
+          top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: "rgba(0,194,165,.09)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: "white",
+            borderRadius: "13px",
+            padding: "28px",
+            width: "340px",
+            maxWidth: "95vw"
+          }}>
+            <h3 style={{
+              marginBottom: "17px",
+              fontSize: "20px",
+              fontWeight: "700",
+              color: "#25415F"
+            }}>Edit Roles</h3>
+            <div style={{
+              display: "flex",
+              marginBottom: "17px"
+            }}>
+              <input
+                type="text"
+                style={{
+                  flex: 1,
+                  padding: "8px",
+                  border: "1px solid #B8E0F4",
+                  borderRadius: "7px 0 0 7px",
+                  backgroundColor: "#F3F9FC",
+                  fontSize: "14px"
+                }}
+                placeholder="Add new role"
+                value={roleInput}
+                onChange={(e) => setRoleInput(e.target.value)}
+              />
+              <button onClick={addRole} style={{
+                backgroundColor: "#00C4A7",
+                color: "white",
+                border: "none",
+                borderRadius: "0 7px 7px 0",
+                padding: "8px 13px",
+                cursor: "pointer",
+                fontWeight: "bold"
+              }}>
+                Add
+              </button>
+            </div>
+            <div style={{
+              maxHeight: "200px",
+              overflowY: "auto",
+              marginBottom: "17px"
+            }}>
+              {roles.map((r) => (
+                <div key={r} style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "8px 0",
+                  borderBottom: "1.2px solid #EDF4FA"
+                }}>
+                  <span>{r}</span>
+                  <FiMinus
+                    style={{
+                      color: "#EC5B67",
+                      cursor: "pointer"
+                    }}
+                    onClick={() => setRoleToDelete(r)}
+                  />
+                </div>
+              ))}
+            </div>
+            <button style={{
+              backgroundColor: "#A2B8C2",
+              color: "white",
+              border: "none",
+              borderRadius: "7px",
+              padding: "9px 13px",
+              cursor: "pointer",
+              fontWeight: "bold",
+              width: "100%"
+            }} onClick={() => setShowRoleModal(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Department Modal */}
+      {showDepartmentModal && (
+        <div style={{
+          position: "fixed",
+          top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: "rgba(0,194,165,.09)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: "white",
+            borderRadius: "13px",
+            padding: "28px",
+            width: "340px",
+            maxWidth: "95vw"
+          }}>
+            <h3 style={{
+              marginBottom: "17px",
+              fontSize: "20px",
+              fontWeight: "700",
+              color: "#25415F"
+            }}>Edit Departments</h3>
+            <div style={{
+              display: "flex",
+              marginBottom: "17px"
+            }}>
+              <input
+                type="text"
+                style={{
+                  flex: 1,
+                  padding: "8px",
+                  border: "1px solid #B8E0F4",
+                  borderRadius: "7px 0 0 7px",
+                  backgroundColor: "#F3F9FC",
+                  fontSize: "14px"
+                }}
+                placeholder="Add new department"
+                value={departmentInput}
+                onChange={(e) => setDepartmentInput(e.target.value)}
+              />
+              <button onClick={addDepartment} style={{
+                backgroundColor: "#00C4A7",
+                color: "white",
+                border: "none",
+                borderRadius: "0 7px 7px 0",
+                padding: "8px 13px",
+                cursor: "pointer",
+                fontWeight: "bold"
+              }}>
+                Add
+              </button>
+            </div>
+            <div style={{
+              maxHeight: "200px",
+              overflowY: "auto",
+              marginBottom: "17px"
+            }}>
+              {departments.map((d) => (
+                <div key={d} style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "8px 0",
+                  borderBottom: "1.2px solid #EDF4FA"
+                }}>
+                  <span>{d}</span>
+                  <FiMinus
+                    style={{
+                      color: "#EC5B67",
+                      cursor: "pointer"
+                    }}
+                    onClick={() => setDepartmentToDelete(d)}
+                  />
+                </div>
+              ))}
+            </div>
+            <button style={{
+              backgroundColor: "#A2B8C2",
+              color: "white",
+              border: "none",
+              borderRadius: "7px",
+              padding: "9px 13px",
+              cursor: "pointer",
+              fontWeight: "bold",
+              width: "100%"
+            }} onClick={() => setShowDepartmentModal(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

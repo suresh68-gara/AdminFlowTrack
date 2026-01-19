@@ -2,8 +2,7 @@
 
 
 
-//////////////////////////// for boards //////////////////////////////////////////////////////////
-
+// this code is ok 
 
 import { v4 as uuidv4 } from 'uuid';
 
@@ -586,6 +585,33 @@ export function getUserSectionStyle() {
     alignItems: 'flex-start',
   };
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// this is only for active code 
 
 
 

@@ -1,22 +1,43 @@
 
 
-// this code is ok 
+// this code ok 
 
 
 
 // import React, { useEffect, useState } from "react";
 
-
 // // Mock API functions
 // const mockAssets = [
-//   { id: "1", email: "john@example.com", type: "Laptop", location: "Work From Office", status: "active", openDate: "2025-10-14T08:45:00.000Z" },
-//   { id: "2", email: "user2@example.com", type: "Charger", location: "Work From Home", status: "maintenance", openDate: "2025-10-14T09:00:00.000Z" },
-//   { id: "3", email: "user3@example.com", type: "Network Issue", location: "Work From Home", status: "inactive", openDate: "2025-10-13T14:00:00.000Z" },
+//   {
+//     id: "1",
+//     email: "john@example.com",
+//     type: "Laptop",
+//     location: "WFO",
+//     status: "active",
+//     description: "John's primary work laptop.",
+//     openDate: new Date().toISOString(),
+//   },
+//   {
+//     id: "2",
+//     email: "user2@example.com",
+//     type: "Charger",
+//     location: "WFO",
+//     status: "maintenance",
+//     description: "Charger for MacBook Pro.",
+//     openDate: new Date().toISOString(),
+//   },
+//   {
+//     id: "3",
+//     email: "user3@example.com",
+//     type: "Network Issue",
+//     location: "WFO",
+//     status: "closed",
+//     description: "Reported intermittent connectivity.",
+//     openDate: new Date().toISOString(),
+//   },
 // ];
 
-
 // let assetsDB = [...mockAssets];
-
 
 // const listAssets = () => Promise.resolve([...assetsDB]);
 // const addAsset = (asset) => {
@@ -24,20 +45,22 @@
 //   return Promise.resolve(asset);
 // };
 
+// const generateId = () =>
+//   `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
-// const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-
-// const formatDateTime = (isoString) => {
-//   if (!isoString) return "-";
-//   const date = new Date(isoString);
-//   return `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
-// };
+// // Helper function to format date/time for display
+// function formatOpenDate(dt) {
+//   if (!dt) return "";
+//   const d = new Date(dt);
+//   return `${d.toLocaleDateString()} ${d.toLocaleTimeString()}`;
+// }
 
 // export default function AssetsBoard() {
 //   const [assets, setAssets] = useState([]);
 //   const [email, setEmail] = useState("");
 //   const [type, setType] = useState("Laptop");
-//   const [location, setLocation] = useState("Work From Office");
+//   const [location, setLocation] = useState("WFO");
+//   const [description, setDescription] = useState(""); // new description state for add form
 //   const [editingId, setEditingId] = useState(null);
 //   const [editFields, setEditFields] = useState({});
 //   const [hoveredId, setHoveredId] = useState(null);
@@ -50,18 +73,23 @@
 
 //   const add = async (status = "active") => {
 //     const assetEmail = status === "form" ? email : quickAdd[status]?.email;
-//     const assetType = status === "form" ? type : quickAdd[status]?.type || "Laptop";
-//     const assetLocation = status === "form" ? location : quickAdd[status]?.location || "Work From Office";
+//     const assetType =
+//       status === "form" ? type : quickAdd[status]?.type || "Laptop";
+//     const assetLocation =
+//       status === "form" ? location : quickAdd[status]?.location || "WFO";
+//     const assetDescription =
+//       status === "form" ? description : quickAdd[status]?.description || ""; // include description
+
 //     if (!assetEmail?.trim()) return;
 
-//     const now = new Date().toISOString();
-//     const a = { 
-//       id: generateId(), 
-//       email: assetEmail, 
-//       type: assetType, 
-//       location: assetLocation, 
+//     const a = {
+//       id: generateId(),
+//       email: assetEmail,
+//       type: assetType,
+//       location: assetLocation,
+//       description: assetDescription,
 //       status: status === "form" ? "active" : status,
-//       openDate: (status === "form" || status === "active") ? now : undefined,
+//       openDate: new Date().toISOString(), // Save open date/time
 //     };
 //     await addAsset(a);
 //     setAssets(await listAssets());
@@ -69,17 +97,18 @@
 //     if (status === "form") {
 //       setEmail("");
 //       setType("Laptop");
-//       setLocation("Work From Office");
+//       setLocation("WFO");
+//       setDescription(""); // reset description input
 //     } else {
-//       setQuickAdd((prev) => ({ ...prev, [status]: { email: "", type: "Laptop", location: "Work From Office" } }));
+//       setQuickAdd((prev) => ({
+//         ...prev,
+//         [status]: { email: "", type: "Laptop", location: "WFO", description: "" },
+//       }));
 //     }
 //   };
 
 //   const statusColumns = {
 //     active: { title: "Active", color: "#22C55E", bgColor: "#C8E9DD" },
-//     maintenance: { title: "Maintenance", color: "#EAB308", bgColor: "#FEF3C7" },
-//     inactive: { title: "Inactive", color: "#EF4444", bgColor: "#FECACA" },
-//     closed: { title: "Closed", color: "#6366F1", bgColor: "#E0E7FF" },
 //   };
 
 //   const groupedAssets = Object.keys(statusColumns).reduce((acc, status) => {
@@ -100,13 +129,7 @@
 //   const handleDrop = (e, newStatus) => {
 //     e.preventDefault();
 //     if (draggedAsset && draggedAsset.status !== newStatus) {
-//       let updatedAsset = { ...draggedAsset, status: newStatus };
-//       if (newStatus === "closed") {
-//         updatedAsset.closeDate = new Date().toISOString();
-//       }
-//       if (newStatus === "active" && !updatedAsset.openDate) {
-//         updatedAsset.openDate = new Date().toISOString();
-//       }
+//       const updatedAsset = { ...draggedAsset, status: newStatus };
 //       setAssets(assets.map((a) => (a.id === draggedAsset.id ? updatedAsset : a)));
 //     }
 //     setDraggedAsset(null);
@@ -123,26 +146,35 @@
 //   };
 
 //   const cancelEdit = () => setEditingId(null);
-//   const deleteAsset = (id) => setAssets(assets.filter((a) => a.id !== id));
 
-//   const closeAssetCard = (id) => {
-//     setAssets(
-//       assets.map((a) =>
-//         a.id === id && a.status !== "closed"
-//           ? { ...a, status: "closed", closeDate: new Date().toISOString() }
-//           : a
-//       )
-//     );
+//   const deleteAsset = (id) => {
+//     setAssets(assets.filter((a) => a.id !== id));
 //   };
 
 //   return (
-//     <div style={{ padding: "2rem", fontFamily: "Arial, sans-serif", background: "#D0F0F4", minHeight: "100vh" }}>
+//     <div
+//       style={{
+//         padding: "2rem",
+//         fontFamily: "Arial, sans-serif",
+//         background: "#D0F0F4",
+//         minHeight: "100vh",
+//       }}
+//     >
+//       {/* Header */}
 //       <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-//         <h1 style={{ fontSize: "2rem", fontWeight: "bold", margin: 0, letterSpacing: "2px" }}>
+//         <h1
+//           style={{
+//             fontSize: "2rem",
+//             fontWeight: "bold",
+//             margin: 0,
+//             letterSpacing: "2px",
+//           }}
+//         >
 //           FLOW TRACK
 //         </h1>
 //       </div>
 
+//       {/* Add Asset Top Form */}
 //       <div
 //         style={{
 //           marginBottom: "2rem",
@@ -158,12 +190,22 @@
 //             placeholder="Email ID"
 //             value={email}
 //             onChange={(e) => setEmail(e.target.value)}
-//             style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+//             style={{
+//               flex: 1,
+//               padding: "0.5rem",
+//               borderRadius: "4px",
+//               border: "1px solid #ccc",
+//             }}
 //           />
 //           <select
 //             value={type}
 //             onChange={(e) => setType(e.target.value)}
-//             style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+//             style={{
+//               flex: 1,
+//               padding: "0.5rem",
+//               borderRadius: "4px",
+//               border: "1px solid #ccc",
+//             }}
 //           >
 //             <option>Laptop</option>
 //             <option>Charger</option>
@@ -172,11 +214,27 @@
 //           <select
 //             value={location}
 //             onChange={(e) => setLocation(e.target.value)}
-//             style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+//             style={{
+//               flex: 1,
+//               padding: "0.5rem",
+//               borderRadius: "4px",
+//               border: "1px solid #ccc",
+//             }}
 //           >
-//             <option>Work From Home</option>
-//             <option>Work From Office</option>
+//             <option>WFO</option>
+//             <option>WFH</option>
 //           </select>
+//           <input
+//             placeholder="Description"
+//             value={description}
+//             onChange={(e) => setDescription(e.target.value)}
+//             style={{
+//               flex: 2,
+//               padding: "0.5rem",
+//               borderRadius: "4px",
+//               border: "1px solid #ccc",
+//             }}
+//           />
 //           <button
 //             onClick={() => add("form")}
 //             style={{
@@ -193,6 +251,7 @@
 //         </div>
 //       </div>
 
+//       {/* Kanban Board */}
 //       <div style={{ display: "flex", gap: "1.5rem" }}>
 //         {Object.keys(statusColumns).map((status) => (
 //           <div
@@ -219,11 +278,12 @@
 //               {statusColumns[status].title}
 //             </h3>
 
+//             {/* Assets */}
 //             {groupedAssets[status].map((a) => (
 //               <div
 //                 key={a.id}
-//                 draggable={editingId !== a.id && status !== "closed"}
-//                 onDragStart={(e) => status !== "closed" && handleDragStart(e, a)}
+//                 draggable={editingId !== a.id}
+//                 onDragStart={(e) => handleDragStart(e, a)}
 //                 onMouseEnter={() => setHoveredId(a.id)}
 //                 onMouseLeave={() => setHoveredId(null)}
 //                 style={{
@@ -238,7 +298,7 @@
 //                       ? "0 4px 12px rgba(0,0,0,0.2)"
 //                       : "0 2px 4px rgba(0,0,0,0.1)",
 //                   position: "relative",
-//                   cursor: editingId === a.id || status === "closed" ? "default" : "move",
+//                   cursor: editingId === a.id ? "default" : "move",
 //                   opacity: draggedAsset?.id === a.id ? 0.5 : 1,
 //                 }}
 //               >
@@ -246,12 +306,16 @@
 //                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
 //                     <input
 //                       value={editFields.email}
-//                       onChange={(e) => setEditFields({ ...editFields, email: e.target.value })}
+//                       onChange={(e) =>
+//                         setEditFields({ ...editFields, email: e.target.value })
+//                       }
 //                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
 //                     />
 //                     <select
 //                       value={editFields.type}
-//                       onChange={(e) => setEditFields({ ...editFields, type: e.target.value })}
+//                       onChange={(e) =>
+//                         setEditFields({ ...editFields, type: e.target.value })
+//                       }
 //                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
 //                     >
 //                       <option>Laptop</option>
@@ -260,15 +324,19 @@
 //                     </select>
 //                     <select
 //                       value={editFields.location}
-//                       onChange={(e) => setEditFields({ ...editFields, location: e.target.value })}
+//                       onChange={(e) =>
+//                         setEditFields({ ...editFields, location: e.target.value })
+//                       }
 //                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
 //                     >
-//                       <option>Work From Home</option>
-//                       <option>Work From Office</option>
+//                       <option>WFH</option>
+//                       <option>WFO</option>
 //                     </select>
 //                     <select
 //                       value={editFields.status}
-//                       onChange={(e) => setEditFields({ ...editFields, status: e.target.value })}
+//                       onChange={(e) =>
+//                         setEditFields({ ...editFields, status: e.target.value })
+//                       }
 //                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
 //                     >
 //                       {Object.keys(statusColumns).map((s) => (
@@ -277,26 +345,27 @@
 //                         </option>
 //                       ))}
 //                     </select>
-//                     <input
-//                       type="datetime-local"
-//                       value={editFields.openDate ? new Date(editFields.openDate).toISOString().slice(0, 16) : ""}
+//                     <textarea
+//                       value={editFields.description}
 //                       onChange={(e) =>
-//                         setEditFields({ ...editFields, openDate: new Date(e.target.value).toISOString() })
+//                         setEditFields({ ...editFields, description: e.target.value })
 //                       }
-//                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-//                       placeholder="Open Date"
+//                       placeholder="Description"
+//                       style={{ padding: "0.5rem", borderRadius: "4px", border: "none", resize: "vertical" }}
+//                       rows={3}
 //                     />
-//                     {(status === "closed" || editFields.status === "closed") && (
-//                       <input
-//                         type="datetime-local"
-//                         value={editFields.closeDate ? new Date(editFields.closeDate).toISOString().slice(0, 16) : ""}
-//                         onChange={(e) =>
-//                           setEditFields({ ...editFields, closeDate: new Date(e.target.value).toISOString() })
-//                         }
-//                         style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-//                         placeholder="Close Date"
-//                       />
-//                     )}
+//                     {/* Open Date/Time field visible in edit mode */}
+//                     <div
+//                       style={{
+//                         fontSize: "0.85rem",
+//                         color: "#e6ffe6",
+//                         margin: "0.25rem 0",
+//                         fontWeight: 400,
+//                         opacity: 0.95,
+//                       }}
+//                     >
+//                       Opened: {formatOpenDate(editFields.openDate)}
+//                     </div>
 //                     <div style={{ display: "flex", gap: "0.5rem" }}>
 //                       <button
 //                         onClick={() => saveEdit(a.id)}
@@ -331,23 +400,34 @@
 //                 ) : (
 //                   <div onClick={() => startEditing(a)} style={{ cursor: "pointer" }}>
 //                     <div style={{ fontWeight: "bold", fontSize: "1rem" }}>{a.email}</div>
-//                     <div style={{ fontSize: "0.8rem", marginTop: "0.25rem", opacity: 0.9 }}>
+//                     <div
+//                       style={{
+//                         fontSize: "0.8rem",
+//                         marginTop: "0.25rem",
+//                         opacity: 0.9,
+//                       }}
+//                     >
 //                       {a.type} | {a.location}
 //                     </div>
-//                     {(status === "active" || status === "maintenance" || status === "inactive" || status === "closed") && (
-//                       <div style={{ fontSize: "0.75rem", marginTop: "0.25rem", opacity: 0.8 }}>
-//                         Open Date: {formatDateTime(a.openDate)}
-//                         {status === "closed" && (
-//                           <>
-//                             <br />
-//                             Close Date: {formatDateTime(a.closeDate)}
-//                           </>
-//                         )}
-//                       </div>
-//                     )}
+//                     <div style={{ marginTop: "0.25rem", fontSize: "0.85rem", opacity: 0.9 }}>
+//                       {a.description}
+//                     </div>
+//                     {/* Open Date/Time Display */}
+//                     <div
+//                       style={{
+//                         fontSize: "0.85rem",
+//                         color: "#e6ffe6",
+//                         marginTop: "0.25rem",
+//                         fontWeight: 400,
+//                         opacity: 0.95,
+//                       }}
+//                     >
+//                       Opened: {formatOpenDate(a.openDate)}
+//                     </div>
 //                   </div>
 //                 )}
 
+//                 {/* Hover Toolbar with Edit and Delete Button */}
 //                 {hoveredId === a.id && editingId !== a.id && (
 //                   <div
 //                     style={{
@@ -358,25 +438,6 @@
 //                       gap: "0.5rem",
 //                     }}
 //                   >
-//                     {status !== "closed" && (
-//                       <button
-//                         onClick={(e) => {
-//                           e.stopPropagation();
-//                           closeAssetCard(a.id);
-//                         }}
-//                         style={{
-//                           background: "rgba(255,255,255,0.9)",
-//                           border: "none",
-//                           color: statusColumns.closed.color,
-//                           cursor: "pointer",
-//                           fontWeight: "bold",
-//                           padding: "0.25rem 0.5rem",
-//                           borderRadius: "4px",
-//                         }}
-//                       >
-//                         Close Card
-//                       </button>
-//                     )}
 //                     <button
 //                       onClick={(e) => {
 //                         e.stopPropagation();
@@ -416,60 +477,15 @@
 //               </div>
 //             ))}
 
-//             <div style={{ marginTop: "0.75rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-//               <input
-//                 placeholder="Email ID"
-//                 value={quickAdd[status]?.email || ""}
-//                 onChange={(e) =>
-//                   setQuickAdd((prev) => ({
-//                     ...prev,
-//                     [status]: { ...prev[status], email: e.target.value },
-//                   }))
-//                 }
-//                 style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-//               />
-//               <select
-//                 value={quickAdd[status]?.type || "Laptop"}
-//                 onChange={(e) =>
-//                   setQuickAdd((prev) => ({
-//                     ...prev,
-//                     [status]: { ...prev[status], type: e.target.value },
-//                   }))
-//                 }
-//                 style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-//               >
-//                 <option>Laptop</option>
-//                 <option>Charger</option>
-//                 <option>Network Issue</option>
-//               </select>
-//               <select
-//                 value={quickAdd[status]?.location || "Work From Office"}
-//                 onChange={(e) =>
-//                   setQuickAdd((prev) => ({
-//                     ...prev,
-//                     [status]: { ...prev[status], location: e.target.value },
-//                   }))
-//                 }
-//                 style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-//               >
-//                 <option>Work From Home</option>
-//                 <option>Work From Office</option>
-//               </select>
-//               <button
-//                 onClick={() => add(status)}
-//                 style={{
-//                   background: "#fff",
-//                   color: "#333",
-//                   border: "none",
-//                   borderRadius: "4px",
-//                   padding: "0.5rem",
-//                   cursor: "pointer",
-//                   fontWeight: "600",
-//                 }}
-//               >
-//                 Add
-//               </button>
-//             </div>
+//             {/* Quick Add in Column */}
+//             <div
+//               style={{
+//                 marginTop: "0.75rem",
+//                 display: "flex",
+//                 flexDirection: "column",
+//                 gap: "0.5rem",
+//               }}
+//             ></div>
 //           </div>
 //         ))}
 //       </div>
@@ -490,43 +506,103 @@
 
 
 
-
-
-
-
-// for description  ok 
+// update 
 
 
 import React, { useEffect, useState } from "react";
 
-// Mock API functions
-const mockAssets = [
-  { id: "1", email: "john@example.com", type: "Laptop", location: "Work From Office", status: "active", openDate: "2025-10-14T08:45:00.000Z", description: "" },
-  { id: "2", email: "user2@example.com", type: "Charger", location: "Work From Home", status: "maintenance", openDate: "2025-10-14T09:00:00.000Z", description: "" },
-  { id: "3", email: "user3@example.com", type: "Network Issue", location: "Work From Home", status: "inactive", openDate: "2025-10-13T14:00:00.000Z", description: "" },
-];
+// Real API functions to replace mock API
+const listAssets = async () => {
+  try {
+    const response = await fetch('http://localhost:8000/admin/assets');
+    if (response.ok) {
+      const adminAssets = await response.json();
+      // Convert backend format to frontend format
+      return adminAssets.map(asset => ({
+        id: asset.admin_asset_id.toString(),
+        assetId: asset.id, // Original asset ID
+        email: asset.email,
+        type: asset.type,
+        location: asset.location,
+        status: asset.status,
+        description: asset.description || '',
+        openDate: asset.open_date,
+        closeDate: asset.close_date
+      }));
+    }
+  } catch (error) {
+    console.error('Error fetching admin assets:', error);
+  }
+  return [];
+};
 
-let assetsDB = [...mockAssets];
-
-const listAssets = () => Promise.resolve([...assetsDB]);
-const addAsset = (asset) => {
-  assetsDB.push(asset);
+const addAsset = async (asset) => {
+  // Note: Assets should be created from user portal, not admin portal
+  // This is just a fallback if needed
   return Promise.resolve(asset);
 };
 
-const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-
-const formatDateTime = (isoString) => {
-  if (!isoString) return "-";
-  const date = new Date(isoString);
-  return `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+const updateAsset = async (adminAssetId, assetData) => {
+  try {
+    const response = await fetch(`http://localhost:8000/admin/assets/${adminAssetId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: assetData.email,
+        type: assetData.type,
+        location: assetData.location,
+        description: assetData.description,
+        status: assetData.status,
+        actions: 'Edit'
+      }),
+    });
+    if (response.ok) {
+      return await response.json();
+    }
+  } catch (error) {
+    console.error('Error updating admin asset:', error);
+    throw error;
+  }
 };
+
+const deleteAdminAsset = async (adminAssetId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/admin/assets/${adminAssetId}`, {
+      method: 'DELETE',
+    });
+
+    if (response.status === 204) {
+      return true;
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || 'Failed to delete admin asset');
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Error deleting admin asset:', error);
+    throw error;
+  }
+};
+
+const generateId = () =>
+  `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+function formatOpenDate(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  return `${d.toLocaleDateString()} ${d.toLocaleTimeString()}`;
+}
 
 export default function AssetsBoard() {
   const [assets, setAssets] = useState([]);
   const [email, setEmail] = useState("");
   const [type, setType] = useState("Laptop");
-  const [location, setLocation] = useState("Work From Office");
+  const [location, setLocation] = useState("WFO");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editFields, setEditFields] = useState({});
@@ -534,26 +610,41 @@ export default function AssetsBoard() {
   const [quickAdd, setQuickAdd] = useState({});
   const [draggedAsset, setDraggedAsset] = useState(null);
 
+  const refreshAssets = async () => {
+    try {
+      const updatedAssets = await listAssets();
+      setAssets(updatedAssets);
+    } catch (error) {
+      console.error('Error refreshing admin assets:', error);
+      setAssets([]);
+    }
+  };
+
   useEffect(() => {
-    listAssets().then(setAssets);
+    refreshAssets();
   }, []);
 
   const add = async (status = "active") => {
     const assetEmail = status === "form" ? email : quickAdd[status]?.email;
-    const assetType = status === "form" ? type : quickAdd[status]?.type || "Laptop";
-    const assetLocation = status === "form" ? location : quickAdd[status]?.location || "Work From Office";
-    const assetDescription = status === "form" ? description : quickAdd[status]?.description || "";
+    const assetType =
+      status === "form" ? type : quickAdd[status]?.type || "Laptop";
+    const assetLocation =
+      status === "form" ? location : quickAdd[status]?.location || "WFO";
+    const assetDescription =
+      status === "form"
+        ? description
+        : quickAdd[status]?.description || "";
+
     if (!assetEmail?.trim()) return;
 
-    const now = new Date().toISOString();
     const a = {
       id: generateId(),
       email: assetEmail,
       type: assetType,
       location: assetLocation,
-      status: status === "form" ? "active" : status,
-      openDate: (status === "form" || status === "active") ? now : undefined,
       description: assetDescription,
+      status: status === "form" ? "active" : status,
+      openDate: new Date().toISOString(),
     };
     await addAsset(a);
     setAssets(await listAssets());
@@ -561,18 +652,20 @@ export default function AssetsBoard() {
     if (status === "form") {
       setEmail("");
       setType("Laptop");
-      setLocation("Work From Office");
+      setLocation("WFO");
       setDescription("");
     } else {
-      setQuickAdd((prev) => ({ ...prev, [status]: { email: "", type: "Laptop", location: "Work From Office", description: "" } }));
+      setQuickAdd((prev) => ({
+        ...prev,
+        [status]: { email: "", type: "Laptop", location: "WFO", description: "" },
+      }));
     }
   };
 
   const statusColumns = {
-    active: { title: "Active", color: "#22C55E", bgColor: "#C8E9DD" },
-    maintenance: { title: "Maintenance", color: "#EAB308", bgColor: "#FEF3C7" },
-    inactive: { title: "Inactive", color: "#EF4444", bgColor: "#FECACA" },
-    closed: { title: "Closed", color: "#6366F1", bgColor: "#E0E7FF" },
+    Open: { title: "Open", color: "#3B82F6", bgColor: "#DBEAFE" },
+    Assigned: { title: "Maintenance", color: "#F59E0B", bgColor: "#FEF3C7" },
+    Closed: { title: "Closed", color: "#EF4444", bgColor: "#FEE2E2" },
   };
 
   const groupedAssets = Object.keys(statusColumns).reduce((acc, status) => {
@@ -590,17 +683,29 @@ export default function AssetsBoard() {
     e.dataTransfer.dropEffect = "move";
   };
 
-  const handleDrop = (e, newStatus) => {
+  const handleDrop = async (e, newStatus) => {
     e.preventDefault();
     if (draggedAsset && draggedAsset.status !== newStatus) {
-      let updatedAsset = { ...draggedAsset, status: newStatus };
-      if (newStatus === "closed") {
-        updatedAsset.closeDate = new Date().toISOString();
-      }
-      if (newStatus === "active" && !updatedAsset.openDate) {
-        updatedAsset.openDate = new Date().toISOString();
-      }
+      const updatedAsset = { ...draggedAsset, status: newStatus };
+      // Update local state immediately for smooth UI
       setAssets(assets.map((a) => (a.id === draggedAsset.id ? updatedAsset : a)));
+      
+      // Persist the status change to the database
+      try {
+        await updateAsset(draggedAsset.id, {
+          email: draggedAsset.email,
+          type: draggedAsset.type,
+          location: draggedAsset.location,
+          description: draggedAsset.description,
+          status: newStatus
+        });
+        console.log(`Asset ${draggedAsset.id} status updated to ${newStatus} in database`);
+      } catch (error) {
+        console.error('Failed to update asset status in database:', error);
+        // Revert the local state change if API call fails
+        setAssets(assets.map((a) => (a.id === draggedAsset.id ? draggedAsset : a)));
+        alert('Failed to update asset status. Please try again.');
+      }
     }
     setDraggedAsset(null);
   };
@@ -610,28 +715,53 @@ export default function AssetsBoard() {
     setEditFields({ ...asset });
   };
 
-  const saveEdit = (id) => {
-    setAssets(assets.map((a) => (a.id === id ? { ...a, ...editFields } : a)));
+  const saveEdit = async (id) => {
+    try {
+      // Update admin asset via API
+      const assetToUpdate = assets.find(a => a.id === id);
+      if (assetToUpdate) {
+        await updateAsset(id, { ...assetToUpdate, ...editFields });
+        // Refresh assets list after update
+        const updatedAssets = await listAssets();
+        setAssets(updatedAssets);
+      }
+    } catch (error) {
+      console.error('Error saving asset:', error);
+      alert('Failed to save asset. Please try again.');
+    }
     setEditingId(null);
   };
 
   const cancelEdit = () => setEditingId(null);
-  const deleteAsset = (id) => setAssets(assets.filter((a) => a.id !== id));
-
-  const closeAssetCard = (id) => {
-    setAssets(
-      assets.map((a) =>
-        a.id === id && a.status !== "closed"
-          ? { ...a, status: "closed", closeDate: new Date().toISOString() }
-          : a
-      )
-    );
+  const deleteAsset = async (id) => {
+    try {
+      await deleteAdminAsset(id);
+      await refreshAssets();
+    } catch (error) {
+      console.error('Error deleting asset:', error);
+      alert('Failed to delete asset. Please try again.');
+      await refreshAssets();
+    }
   };
 
   return (
-    <div style={{ padding: "2rem", fontFamily: "Arial, sans-serif", background: "#D0F0F4", minHeight: "100vh" }}>
+    <div
+      style={{
+        padding: "2rem",
+        fontFamily: "Arial, sans-serif",
+        background: "#D0F0F4",
+        minHeight: "100vh",
+      }}
+    >
       <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-        <h1 style={{ fontSize: "2rem", fontWeight: "bold", margin: 0, letterSpacing: "2px" }}>
+        <h1
+          style={{
+            fontSize: "2rem",
+            fontWeight: "bold",
+            margin: 0,
+            letterSpacing: "2px",
+          }}
+        >
           FLOW TRACK
         </h1>
       </div>
@@ -651,12 +781,22 @@ export default function AssetsBoard() {
             placeholder="Email ID"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+            style={{
+              flex: 1,
+              padding: "0.5rem",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+            }}
           />
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
-            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+            style={{
+              flex: 1,
+              padding: "0.5rem",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+            }}
           >
             <option>Laptop</option>
             <option>Charger</option>
@@ -665,16 +805,26 @@ export default function AssetsBoard() {
           <select
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            style={{ flex: 1, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+            style={{
+              flex: 1,
+              padding: "0.5rem",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+            }}
           >
-            <option>Work From Home</option>
-            <option>Work From Office</option>
+            <option>WFO</option>
+            <option>WFH</option>
           </select>
           <input
             placeholder="Description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            style={{ flex: 2, padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
+            style={{
+              flex: 2,
+              padding: "0.5rem",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+            }}
           />
           <button
             onClick={() => add("form")}
@@ -721,8 +871,8 @@ export default function AssetsBoard() {
             {groupedAssets[status].map((a) => (
               <div
                 key={a.id}
-                draggable={editingId !== a.id && status !== "closed"}
-                onDragStart={(e) => status !== "closed" && handleDragStart(e, a)}
+                draggable={editingId !== a.id}
+                onDragStart={(e) => handleDragStart(e, a)}
                 onMouseEnter={() => setHoveredId(a.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 style={{
@@ -732,101 +882,111 @@ export default function AssetsBoard() {
                   background: statusColumns[status].color,
                   color: "#fff",
                   fontWeight: "600",
-                  boxShadow:
-                    draggedAsset?.id === a.id
-                      ? "0 4px 12px rgba(0,0,0,0.2)"
-                      : "0 2px 4px rgba(0,0,0,0.1)",
                   position: "relative",
-                  cursor: editingId === a.id || status === "closed" ? "default" : "move",
-                  opacity: draggedAsset?.id === a.id ? 0.5 : 1,
+                  cursor: editingId === a.id ? "default" : "move",
                 }}
               >
                 {editingId === a.id ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                     <input
-                      value={editFields.email}
+                      type="text"
+                      value={editFields.email || ''}
                       onChange={(e) => setEditFields({ ...editFields, email: e.target.value })}
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                      placeholder="Email"
+                      style={{
+                        padding: "0.5rem",
+                        border: "1px solid #ddd",
+                        borderRadius: "4px",
+                        fontSize: "0.9rem"
+                      }}
                     />
                     <select
-                      value={editFields.type}
+                      value={editFields.type || 'Laptop'}
                       onChange={(e) => setEditFields({ ...editFields, type: e.target.value })}
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                      style={{
+                        padding: "0.5rem",
+                        border: "1px solid #ddd",
+                        borderRadius: "4px",
+                        fontSize: "0.9rem"
+                      }}
                     >
-                      <option>Laptop</option>
-                      <option>Charger</option>
-                      <option>Network Issue</option>
+                      <option value="Laptop">Laptop</option>
+                      <option value="Charger">Charger</option>
+                      <option value="NetworkIssue">Network Issue</option>
                     </select>
                     <select
-                      value={editFields.location}
+                      value={editFields.location || 'WFO'}
                       onChange={(e) => setEditFields({ ...editFields, location: e.target.value })}
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                      style={{
+                        padding: "0.5rem",
+                        border: "1px solid #ddd",
+                        borderRadius: "4px",
+                        fontSize: "0.9rem"
+                      }}
                     >
-                      <option>Work From Home</option>
-                      <option>Work From Office</option>
+                      <option value="WFO">WFO</option>
+                      <option value="WFH">WFH</option>
                     </select>
                     <input
-                      value={editFields.description || ""}
+                      type="text"
+                      value={editFields.description || ''}
                       onChange={(e) => setEditFields({ ...editFields, description: e.target.value })}
                       placeholder="Description"
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                      style={{
+                        padding: "0.5rem",
+                        border: "1px solid #ddd",
+                        borderRadius: "4px",
+                        fontSize: "0.9rem"
+                      }}
                     />
                     <select
-                      value={editFields.status}
+                      value={editFields.status || 'active'}
                       onChange={(e) => setEditFields({ ...editFields, status: e.target.value })}
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
+                      style={{
+                        padding: "0.5rem",
+                        border: "1px solid #ddd",
+                        borderRadius: "4px",
+                        fontSize: "0.9rem"
+                      }}
                     >
-                      {Object.keys(statusColumns).map((s) => (
-                        <option key={s} value={s}>
-                          {statusColumns[s].title}
-                        </option>
-                      ))}
+                      <option value="active">Active</option>
+                      <option value="maintenance">Maintenance</option>
+                      <option value="inactive">Closed</option>
+                      <option value="Open">Open</option>
                     </select>
-                    <input
-                      type="datetime-local"
-                      value={editFields.openDate ? new Date(editFields.openDate).toISOString().slice(0, 16) : ""}
-                      onChange={(e) =>
-                        setEditFields({ ...editFields, openDate: new Date(e.target.value).toISOString() })
-                      }
-                      style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-                      placeholder="Open Date"
-                    />
-                    {(status === "closed" || editFields.status === "closed") && (
-                      <input
-                        type="datetime-local"
-                        value={editFields.closeDate ? new Date(editFields.closeDate).toISOString().slice(0, 16) : ""}
-                        onChange={(e) =>
-                          setEditFields({ ...editFields, closeDate: new Date(e.target.value).toISOString() })
-                        }
-                        style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-                        placeholder="Close Date"
-                      />
-                    )}
                     <div style={{ display: "flex", gap: "0.5rem" }}>
                       <button
-                        onClick={() => saveEdit(a.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          saveEdit(a.id);
+                        }}
                         style={{
+                          padding: "0.5rem 1rem",
                           background: "#36B37E",
-                          color: "#fff",
+                          color: "white",
                           border: "none",
                           borderRadius: "4px",
-                          padding: "0.5rem",
-                          flex: 1,
                           cursor: "pointer",
+                          fontSize: "0.9rem",
+                          fontWeight: "500"
                         }}
                       >
                         Save
                       </button>
                       <button
-                        onClick={cancelEdit}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          cancelEdit();
+                        }}
                         style={{
-                          background: "#DE350B",
-                          color: "#fff",
+                          padding: "0.5rem 1rem",
+                          background: "#FF5630",
+                          color: "white",
                           border: "none",
                           borderRadius: "4px",
-                          padding: "0.5rem",
-                          flex: 1,
                           cursor: "pointer",
+                          fontSize: "0.9rem",
+                          fontWeight: "500"
                         }}
                       >
                         Cancel
@@ -839,22 +999,20 @@ export default function AssetsBoard() {
                     <div style={{ fontSize: "0.8rem", marginTop: "0.25rem", opacity: 0.9 }}>
                       {a.type} | {a.location}
                     </div>
-                    {a.description && (
-                      <div style={{ fontSize: "0.75rem", marginTop: "0.25rem", fontStyle: "italic", opacity: 0.85 }}>
-                        Description: {a.description}
-                      </div>
-                    )}
-                    {(status === "active" || status === "maintenance" || status === "inactive" || status === "closed") && (
-                      <div style={{ fontSize: "0.75rem", marginTop: "0.25rem", opacity: 0.8 }}>
-                        Open Date: {formatDateTime(a.openDate)}
-                        {status === "closed" && (
-                          <>
-                            <br />
-                            Close Date: {formatDateTime(a.closeDate)}
-                          </>
-                        )}
-                      </div>
-                    )}
+                    <div style={{ marginTop: "0.25rem", fontSize: "0.85rem", opacity: 0.9 }}>
+                      {a.description}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "0.85rem",
+                        color: "#e6ffe6",
+                        marginTop: "0.25rem",
+                        fontWeight: 400,
+                        opacity: 0.95,
+                      }}
+                    >
+                      Opened: {formatOpenDate(a.openDate)}
+                    </div>
                   </div>
                 )}
 
@@ -868,25 +1026,6 @@ export default function AssetsBoard() {
                       gap: "0.5rem",
                     }}
                   >
-                    {status !== "closed" && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          closeAssetCard(a.id);
-                        }}
-                        style={{
-                          background: "rgba(255,255,255,0.9)",
-                          border: "none",
-                          color: statusColumns.closed.color,
-                          cursor: "pointer",
-                          fontWeight: "bold",
-                          padding: "0.25rem 0.5rem",
-                          borderRadius: "4px",
-                        }}
-                      >
-                        Close Card
-                      </button>
-                    )}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -905,14 +1044,14 @@ export default function AssetsBoard() {
                       Edit
                     </button>
                     <button
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        deleteAsset(a.id);
+                        await deleteAsset(a.id);
                       }}
                       style={{
-                        background: "rgba(255,255,255,0.9)",
+                        background: "rgba(255,0,0,0.85)",
                         border: "none",
-                        color: "#DE350B",
+                        color: "#fff",
                         cursor: "pointer",
                         fontWeight: "bold",
                         padding: "0.25rem 0.5rem",
@@ -925,72 +1064,6 @@ export default function AssetsBoard() {
                 )}
               </div>
             ))}
-
-            <div style={{ marginTop: "0.75rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              <input
-                placeholder="Email ID"
-                value={quickAdd[status]?.email || ""}
-                onChange={(e) =>
-                  setQuickAdd((prev) => ({
-                    ...prev,
-                    [status]: { ...prev[status], email: e.target.value },
-                  }))
-                }
-                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-              />
-              <select
-                value={quickAdd[status]?.type || "Laptop"}
-                onChange={(e) =>
-                  setQuickAdd((prev) => ({
-                    ...prev,
-                    [status]: { ...prev[status], type: e.target.value },
-                  }))
-                }
-                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-              >
-                <option>Laptop</option>
-                <option>Charger</option>
-                <option>Network Issue</option>
-              </select>
-              <select
-                value={quickAdd[status]?.location || "Work From Office"}
-                onChange={(e) =>
-                  setQuickAdd((prev) => ({
-                    ...prev,
-                    [status]: { ...prev[status], location: e.target.value },
-                  }))
-                }
-                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-              >
-                <option>Work From Home</option>
-                <option>Work From Office</option>
-              </select>
-              <input
-                placeholder="Description"
-                value={quickAdd[status]?.description || ""}
-                onChange={(e) =>
-                  setQuickAdd((prev) => ({
-                    ...prev,
-                    [status]: { ...prev[status], description: e.target.value },
-                  }))
-                }
-                style={{ padding: "0.5rem", borderRadius: "4px", border: "none" }}
-              />
-              <button
-                onClick={() => add(status)}
-                style={{
-                  background: "#fff",
-                  color: "#333",
-                  border: "none",
-                  borderRadius: "4px",
-                  padding: "0.5rem",
-                  cursor: "pointer",
-                  fontWeight: "600",
-                }}
-              >
-                Add
-              </button>
-            </div>
           </div>
         ))}
       </div>
